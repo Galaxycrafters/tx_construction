@@ -35,8 +35,12 @@ export async function validateData(read = readData) {
     if (dates.join() !== [...dates].sort().join()) problems.push('flights.json: the flights are not in order of date');
     if (new Set(dates).size !== dates.length) problems.push('flights.json: two flights have the same id');
     for (const f of data.flights.list) if (!f.id.startsWith(f.date)) problems.push(`flights.json: flight "${f.id}" has the date ${f.date}`);
-    const buildings = new Set(data.site.layers.buildings.map((b) => b.id));
-    for (const id of [...Object.keys(data.site.roofUnits), ...Object.keys(data.site.buildings)]) if (!buildings.has(id)) problems.push(`site.overrides.json: there is no building "${id}" on the map`);
+    const { layers } = await read('site.geo.json'), overrides = await read('site.overrides.json'), ids = (list) => new Set(list.map((x) => x.id));
+    const mapped = ids(layers.buildings), shown = ids(data.site.layers.buildings), lots = ids(layers.parking);
+    for (const [id, b] of Object.entries(overrides.buildings)) if (!mapped.has(id) && !(b.outline && b.height)) problems.push(`site.overrides.json: there is no building "${id}" on the map. To add one, give it a height and an outline`);
+    for (const id of Object.keys(overrides.roofUnits)) if (!shown.has(id)) problems.push(`site.overrides.json: there is no building "${id}" to put roof units on`);
+    for (const id of Object.keys(overrides.parking)) if (!lots.has(id)) problems.push(`site.overrides.json: there is no car park "${id}" on the map`);
+    for (const [name, list] of Object.entries(layers)) if (name !== 'trees' && ids(list).size !== list.length) problems.push(`site.geo.json: two features in "${name}" have the same id`);
     for (const s of data.structures) for (const z of s.zones) {
       if (z.levels.some((h, i) => i && h <= z.levels[i - 1])) problems.push(`structures/${s.id}.json: the heights of zone "${z.id}" do not go up`);
       const known = z.omit?.filter((id) => s.bayIndex.has(id)) ?? [];

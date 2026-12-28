@@ -10,3 +10,11 @@ export function formatLog({ flights, ...head }) {
   const body = flights.map((f) => `    { "flight": ${JSON.stringify(f.flight)}, "updates": [\n${f.updates.map((u) => '      ' + JSON.stringify(u)).join(',\n')}\n    ] }`).join(',\n');
   return `{\n${top}  "flights": [\n${body}\n  ]\n}\n`;
 }
+
+/** The surroundings as text: one feature per line. */
+export function formatGeo({ layers: { trees, ...layers }, ...head }) {
+  const top = Object.entries(head).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},\n`).join('');
+  const rows = (list) => (list.length ? `[\n${list.map((x) => '      ' + JSON.stringify(x)).join(',\n')}\n    ]` : '[]');
+  const treeRows = Array.from({ length: Math.ceil(trees.length / 60) }, (_, i) => '      ' + trees.slice(i * 60, i * 60 + 60).join(','));
+  return `{\n${top}  "layers": {\n${Object.entries(layers).map(([k, v]) => `    ${JSON.stringify(k)}: ${rows(v)}`).join(',\n')},\n    "trees": [\n${treeRows.join(',\n')}\n    ]\n  }\n}\n`;
+}

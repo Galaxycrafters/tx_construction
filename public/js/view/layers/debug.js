@@ -60,7 +60,7 @@ export const buildingIds = ({ site }) => ({
   overlay(f) {
     for (const { id, height, outline } of site.layers.buildings) {
       const xs = outline.filter((_, i) => i % 2 === 0), ys = outline.filter((_, i) => i % 2), mid = (v) => (Math.min(...v) + Math.max(...v)) / 2;
-      const p = f.point(mid(xs), mid(ys), site.buildings[id]?.height ?? height);
+      const p = f.point(mid(xs), mid(ys), height);
       if (onScreen(f, p) && (Math.max(...xs) - Math.min(...xs)) * f.scale(p[2]) > 14) text(f, id, p, 10);
     }
   }
