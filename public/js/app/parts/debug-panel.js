@@ -12,7 +12,7 @@ export function DebugPanel({ view }) {
     return () => bench.current.close();
   }, [view]);
   if (!bench.current) return null;
-  const { layers, show, camera, pointer } = bench.current, at = pointer();
+  const { layers, show, camera, pointer } = bench.current, at = pointer(), map = at && view.dataset.site.geography?.toMap(...at);
   return html`
     <details class="debug" open>
       <summary>Debug</summary>
@@ -21,6 +21,6 @@ export function DebugPanel({ view }) {
         ${layers().map((l) => html`<label key=${l.id}><input type="checkbox" checked=${l.on} onChange=${(e) => show(l.id, e.target.checked)} />${l.name}</label>`)}
       </fieldset>
       <label class="read">Camera, for the data files<textarea readonly rows="4" value=${cameraText(camera())} onFocus=${(e) => e.target.select()}></textarea></label>
-      <div class="read" data-pointer>${at ? `Pointer: x ${Math.round(at[0])}, y ${Math.round(at[1])}` : 'Pointer: not on the ground'}</div>
+      <div class="read" data-pointer>${at ? `Pointer: x ${Math.round(at[0])}, y ${Math.round(at[1])}` : 'Pointer: not on the ground'}${map && html`<br />${map.lat.toFixed(5)}, ${map.lon.toFixed(5)}`}</div>
     </details>`;
 }

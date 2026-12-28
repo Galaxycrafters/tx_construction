@@ -12,7 +12,8 @@
     "validate": "node tools/validate-data.mjs",
     "compare": "node tools/compare-view.mjs",
     "shots": "node tools/shots.mjs",
-    "test:pages": "node --test tests/pages.browser.mjs"
+    "test:pages": "node --test tests/pages.browser.mjs",
+    "map": "node tools/osm-extract.mjs"
   },
   "devDependencies": {
     "ajv": "8.21.0",

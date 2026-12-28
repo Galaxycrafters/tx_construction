@@ -210,9 +210,26 @@ visit('the debug panel switches layers and reads out the camera', 'model.html?vi
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await page.waitForFunction(() => /"distance": 543 /.test(document.querySelector('.debug textarea').value));
   await page.locator('.model canvas').hover({ position: { x: 510, y: 262 } });
-  assert.match(await panel.locator('[data-pointer]').textContent(), /^Pointer: x \d+, y \d+/);
+  assert.match(await panel.locator('[data-pointer]').textContent(), /^Pointer: x \d+, y \d+30\.2\d+, -97\.6\d+$/);
   await address(page, '?view=chipfab&debug=');
   assert.match(await page.getByRole('link', { name: 'Open the full building page' }).getAttribute('href'), /&debug=$/);
+});
+
+it('what is added by hand is drawn: roof units, a building, labels', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+  const see = async (change) => {
+    const page = await context.newPage();
+    if (change) await page.route('**/site.overrides.json', async (r) => { const json = await (await r.fetch()).json(); change(json); await r.fulfill({ json }); });
+    await page.goto(server.url + 'model.html');
+    await page.waitForSelector('main:not(.message)');
+    await page.evaluate(() => document.fonts.ready);
+    return picture(page);
+  };
+  try {
+    const [all, again, ...without] = await Promise.all([see(), see(), see((d) => { d.roofUnits = {}; }), see((d) => { delete d.buildings['cortex-2']; }), see((d) => { d.labels = []; })]);
+    assert.equal(all, again);
+    assert.equal(new Set([all, ...without]).size, 4);
+  } finally { await context.close(); }
 });
 
 visit('without ?debug the tools are not loaded', 'model.html', async (page) => {

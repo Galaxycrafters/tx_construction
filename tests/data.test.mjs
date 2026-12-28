@@ -24,20 +24,17 @@ test('the validator catches broken references', async () => {
     ['structures/cortex.json', (d) => { d.kind = 'tunnel'; }, /no kind "tunnel"/],
     ['structures/cortex.json', (d) => { d.zones[0].omit = ['A09']; }, /not in zone "main"/],
     ['catalog.json', (d) => { d.elements[0].stages[0].colour = 'red'; }, /additional properties/],
-    ['site.overrides.json', (d) => { d.roofUnits.b999 = [0, 0]; }, /no building "b999"/]
+    ['site.overrides.json', (d) => { d.roofUnits.w999 = [0, 0]; }, /no building "w999" to put roof units on/],
+    ['site.overrides.json', (d) => { d.buildings.w999 = { height: 9 }; }, /no building "w999" on the map/],
+    ['site.overrides.json', (d) => { d.parking.w999 = { angle: 9 }; }, /no car park "w999"/],
+    ['site.geo.json', (d) => { d.layers.roads[1].id = d.layers.roads[0].id; }, /two features in "roads"/]
   ];
   for (const [path, change, expected] of cases) assert.match((await withChange(path, change)).join('\n'), expected);
 });
 
-test('the map layers hold the same shapes as the design', async () => {
-  const { layers } = await readData('site.geo.json'), { roofUnits, labels } = await readData('site.overrides.json');
-  const geo = JSON.parse(JSON.stringify(loadReference().geo));
-  const outlines = (list) => list.map((x) => x.outline);
-  assert.deepEqual(layers.buildings.map((b) => [b.height, ...b.outline]), geo.b);
-  assert.deepEqual(layers.roads.map((r) => [r.width, ...r.line]), geo.r);
-  assert.deepEqual(layers.rivers.map((r) => [r.width, ...r.line]), geo.v);
-  assert.deepEqual(layers.parking.map((p) => [p.angle, ...p.outline]), geo.p);
-  assert.deepEqual([layers.water, layers.construction, layers.woodland, layers.substations].map(outlines), [geo.w, geo.c, geo.t, geo.s]);
-  assert.deepEqual([layers.trees, roofUnits.b01], [geo.e, geo.u]);
-  assert.deepEqual(labels.map((l) => [l.text, ...l.at, l.height]), geo.l);
+test('the surroundings are where the design has them', async () => {
+  const { layers } = await readData('site.geo.json'), [main] = layers.buildings, geo = loadReference().geo;
+  const corners = (v) => Array.from({ length: v.length / 2 }, (_, i) => [v[2 * i], v[2 * i + 1]]);
+  // The main factory: the map can get more corners, but the ones the design has must not move.
+  for (const [x, y] of corners([...geo.b[0]].slice(1))) assert.ok(corners(main.outline).some((p) => Math.hypot(p[0] - x, p[1] - y) <= 2), `no corner at ${x}, ${y}`);
 });

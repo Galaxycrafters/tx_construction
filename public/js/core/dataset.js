@@ -1,5 +1,6 @@
 // Loads every data file and links them together. Pages, statistics and the view all work on the result.
 import { buildCatalog } from '../model/catalog.js';
+import { buildSite } from '../model/site.js';
 import { buildStructure } from '../model/structure.js';
 import { buildFlights } from './flights.js';
 import { buildProgress } from './progress.js';
@@ -19,7 +20,7 @@ export async function loadDataset(read) {
   });
   const byId = new Map(structures.map((s) => [s.id, s]));
   return {
-    catalog, flights, structures, site: { ...geo, ...overrides },
+    catalog, flights, structures, site: buildSite(geo, overrides),
     structure: (id) => byId.get(id) || null,
     /** True while any progress on the site is made up. */
     illustrative: structures.some((s) => s.progress.basis === 'illustrative'),
