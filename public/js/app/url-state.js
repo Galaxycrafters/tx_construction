@@ -35,6 +35,7 @@ export function urlFor(data, page, { id, flight, view, bay }) {
   if (flight !== undefined && flight < data.flights.last) p.set('flight', data.flights.list[flight].id);
   if (view && view !== 'site') p.set('view', view);
   if (bay) p.set('bay', bay);
+  if (param('debug') !== null) p.set('debug', '');
   const query = p.toString();
   return page + (query ? '?' + query : '');
 }

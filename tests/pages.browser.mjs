@@ -195,4 +195,29 @@ it('a fifth structure and a new stage need nothing but data', async () => {
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
+
+visit('the debug panel switches layers and reads out the camera', 'model.html?view=chipfab&debug', async (page) => {
+  const panel = page.locator('.debug'), camera = panel.getByLabel('Camera, for the data files');
+  await panel.waitFor();
+  assert.equal(await camera.inputValue(), '"camera": { "target": [993, 178], "bearing": 106, "elevation": 29.79, "distance": 760 }');
+  let last = await picture(page);
+  for (const name of ['Trees', 'Bay names', 'Site grid', 'Building ids']) {
+    await panel.getByLabel(name).click();
+    const now = await picture(page);
+    assert.notEqual(now, last, name);
+    last = now;
+  }
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await page.waitForFunction(() => /"distance": 543 /.test(document.querySelector('.debug textarea').value));
+  await page.locator('.model canvas').hover({ position: { x: 510, y: 262 } });
+  assert.match(await panel.locator('[data-pointer]').textContent(), /^Pointer: x \d+, y \d+/);
+  await address(page, '?view=chipfab&debug=');
+  assert.match(await page.getByRole('link', { name: 'Open the full building page' }).getAttribute('href'), /&debug=$/);
+});
+
+visit('without ?debug the tools are not loaded', 'model.html', async (page) => {
+  await page.waitForLoadState('networkidle');
+  assert.deepEqual(await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /debug|workbench/.test(n))), []);
+  assert.equal(await page.locator('.debug').count(), 0);
+});
 });

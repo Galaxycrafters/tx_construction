@@ -16,3 +16,9 @@ After any change, run `npm run validate`, and `npm test` before a pull request.
 Bays are named by row letter and column number: `A01` is the first row, first column. The columns run in the
 direction of the zone's `angle`. A bay has four sides: `row-` faces row A, `row+` the last row, `col-` the
 first column and `col+` the last. Only outer sides have walls.
+
+## Seeing what you change
+
+Add `debug` to the address of a page with a model, such as `model.html?view=optimus&debug`. A panel then lets you
+switch layers off and on, and show bay names, a grid in site coordinates and the ids of the map buildings. It
+gives the camera as text to paste into a structure file, and the coordinates under the pointer.

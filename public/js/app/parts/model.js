@@ -1,6 +1,7 @@
 // The 3D model as a part of a page. It is the only place that touches SiteView.
-import { html, useLayoutEffect, useRef } from '../../vendor/htm-preact.js';
+import { html, useEffect, useLayoutEffect, useRef, useState } from '../../vendor/htm-preact.js';
 import { SiteView } from '../../view/site-view.js';
+import { param } from '../url-state.js';
 import { Minus, Plus } from './icons.js';
 
 /**
@@ -27,7 +28,15 @@ export function Model({ data, view = 'site', state, label, own, handle, onPick, 
     <div class="model">
       <canvas ref=${canvas} tabindex="0" role="application" aria-label=${label + '. Arrow keys turn it, plus and minus zoom.'}></canvas>
       ${children}
+      <${Debug} site=${site} />
     </div>`;
+}
+
+// with ?debug in the address, the tools for working on the model; without it they are not even loaded
+function Debug({ site }) {
+  const [Panel, set] = useState(null);
+  useEffect(() => { if (param('debug') !== null) import('./debug-panel.js').then((m) => set(() => m.DebugPanel)); }, []);
+  return Panel && html`<${Panel} view=${site.current} />`;
 }
 
 export const ZoomButtons = ({ site }) => html`
