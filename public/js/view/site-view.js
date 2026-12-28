@@ -124,6 +124,7 @@ export class SiteView {
     for (const l of shown) if (l.draw) l.draw(frame);
     frame.finish();
     for (const l of shown) if (l.overlay) l.overlay(frame);
+    if (this.onPaint) this.onPaint();
   }
 }
 

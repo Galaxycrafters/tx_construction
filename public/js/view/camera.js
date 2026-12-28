@@ -6,12 +6,18 @@ const HALF_VIEW = 0.3153;    // half the height of the view, at a distance of 1
 const NEAR = 2;              // nothing closer than this many metres is drawn
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 
+// on a narrow screen, step back until as much fits across as on a wide one
+const stepBack = (aspect) => Math.max(1, 1.5 / aspect);
+
 /** The camera for 'site' or a structure's id, as the data files describe it. */
 export function presetCamera(dataset, view, aspect = 2) {
   const s = dataset.structure(view), c = s ? s.camera : dataset.site.camera, [tx, ty] = c.target || s.center;
-  // on a narrow screen, step back until as much fits across as on a wide one
-  const back = Math.max(1, 1.5 / aspect);
-  return { tx, ty, az: c.bearing * RAD, el: c.elevation * RAD, dist: clamp(c.distance * back, LIMITS.dist) };
+  return { tx, ty, az: c.bearing * RAD, el: c.elevation * RAD, dist: clamp(c.distance * stepBack(aspect), LIMITS.dist) };
+}
+/** The other way round: this camera, as the data files would describe it. */
+export function presetOf(c, aspect = 2) {
+  const round = (v) => Math.round(v * 100) / 100, turn = ((c.az / RAD) % 360 + 360) % 360;
+  return { target: [Math.round(c.tx), Math.round(c.ty)], bearing: round(turn) % 360, elevation: round(c.el / RAD), distance: Math.round(c.dist / stepBack(aspect)) };
 }
 
 export const zoomed = (c, f) => ({ ...c, dist: clamp(c.dist * f, LIMITS.dist) });
@@ -62,6 +68,13 @@ export function project(c, W, H) {
       if (a[2] < NEAR) a = cut(a, b);
       if (b[2] < NEAR) b = cut(b, a);
       return [screen(a), screen(b)];
+    },
+    /** The other way: the point on the ground under a pixel, or null when that is sky. */
+    ground(px, py) {
+      const r = (px - cx) / F, u = (cy - py) / F, dz = u * ce - se;
+      if (dz >= -1e-6) return null;
+      const t = -eye[2] / dz;
+      return [eye[0] + t * (-r * ca - u * sa * se - ce * sa), eye[1] + t * (r * sa - u * ca * se - ce * ca)];
     }
   };
 }
