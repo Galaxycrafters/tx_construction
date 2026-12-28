@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "elements": [
+    {
+      "id": "ground", "name": "Ground", "per": "bay", "draw": "surface", "plan": "fill", "none": "Not started",
+      "stages": [
+        { "id": "cleared", "now": "Ground cleared", "history": "Ground cleared", "color": { "tesla": "#d9c8a8", "spacex": "#4a4133" } },
+        { "id": "graded", "now": "Ground graded", "color": { "tesla": "#cdb991", "spacex": "#5a4e3b" } },
+        { "id": "surfaced", "now": "Ground surfaced", "history": "Ground graded and surfaced", "color": { "tesla": "#dcdad3", "spacex": "#5d6068" } }
+      ]
+    },
+    {
+      "id": "foundation", "name": "Foundation", "per": "bay", "draw": "surface", "plan": "fill",
+      "stages": [
+        { "id": "excavated", "now": "foundation excavated", "history": "Foundation excavated", "color": { "tesla": "#b39d77", "spacex": "#3d3426" } },
+        { "id": "rebar", "now": "rebar placed", "history": "Rebar placed", "style": "mesh", "color": { "tesla": "#9c8d76", "spacex": "#57493a" } },
+        { "id": "poured", "now": "foundation poured", "history": "Foundation poured", "style": "slab", "legend": "Slab", "color": { "tesla": "#c5cad1", "spacex": "#6d7682" } }
+      ]
+    },
+    {
+      "id": "frame", "name": "Steel frame", "per": "bay", "draw": "frame", "plan": "frame",
+      "stages": [
+        { "id": "columns", "now": "columns standing", "history": "Columns standing", "style": "columns", "active": true, "color": { "tesla": "#3d4d63", "spacex": "#b4c2d4" } },
+        { "id": "complete", "now": "steel frame complete", "history": "Steel frame complete", "style": "complete", "legend": "Steel frame", "planLegend": "Steel, no roof yet", "swatch": "outline", "color": { "tesla": "#3d4d63", "spacex": "#b4c2d4" } }
+      ]
+    },
+    {
+      "id": "floors", "name": "Floor decks", "per": "floor", "draw": "deck", "plan": null, "nowCount": "{done} of {total} floor decks",
+      "stages": [
+        { "id": "placed", "history": "Floor deck {part} of {total} placed", "color": { "tesla": "rgba(211,217,224,0.95)", "spacex": "rgba(124,134,148,0.95)" }, "edge": { "tesla": "#8793a3", "spacex": "#c6cfda" } }
+      ]
+    },
+    {
+      "id": "roof", "name": "Roof", "per": "bay", "draw": "roof", "plan": "fill",
+      "stages": [
+        { "id": "deck", "now": "roof deck on", "history": "Roof deck on", "legend": "Roof deck", "color": { "tesla": "#aab4c0", "spacex": "#8d98a6" } },
+        { "id": "vapour-barrier", "now": "vapour barrier down", "history": "Vapour barrier down", "legend": "Vapour barrier", "color": { "tesla": "#3f86c9", "spacex": "#3f86c9" } },
+        { "id": "insulation", "now": "roof insulation laid", "history": "Roof insulation laid", "legend": "Insulation", "color": { "tesla": "#7f8791", "spacex": "#5d6570" } },
+        { "id": "membrane", "now": "roof membrane finished", "history": "Roof membrane finished", "style": "units", "legend": "Membrane", "color": { "tesla": "#fbfcfd", "spacex": "#eef1f5" } }
+      ]
+    },
+    {
+      "id": "walls", "name": "Walls", "per": "side", "draw": "wall", "plan": "edge",
+      "stages": [
+        { "id": "framing", "history": "Wall framing up, {side} side", "style": "framing", "color": { "tesla": "#3d4d63", "spacex": "#b4c2d4" } },
+        { "id": "sheathing", "history": "Wall sheathed, {side} side", "legend": "Wall sheathing", "planLegend": "Wall closed", "color": { "tesla": "#e2c044", "spacex": "#d4b23c" } },
+        { "id": "weather-barrier", "history": "Weather barrier on, {side} side", "legend": "Weather barrier", "color": { "tesla": "#1f8f8c", "spacex": "#1f8f8c" } },
+        { "id": "clad", "history": "Wall clad, {side} side", "style": "glazed", "color": { "tesla": "#eef1f4", "spacex": "#c9d0d9" } }
+      ]
+    }
+  ],
+  "metrics": [
+    { "id": "cleared", "name": "Ground cleared", "short": "Cleared", "element": "ground", "atLeast": "cleared", "unit": "bays", "milestone": "Ground clearing starts", "color": "#a5813f" },
+    { "id": "surfaced", "name": "Surface laid", "short": "Surface", "element": "ground", "atLeast": "surfaced", "unit": "bays", "milestone": "First surface laid", "color": "#5f7fa6" },
+    { "id": "foundations", "name": "Foundations poured", "short": "Foundations", "element": "foundation", "atLeast": "poured", "unit": "bays", "milestone": "First foundation poured", "color": "#7b8794" },
+    { "id": "frame", "name": "Steel frame up", "short": "Steel frame", "element": "frame", "atLeast": "complete", "unit": "bays", "milestone": "First steel frame bay complete", "color": "#5f7fa6" },
+    { "id": "floors", "name": "Floor decks placed", "short": "Floor decks", "element": "floors", "atLeast": "placed", "unit": "decks", "milestone": "First floor deck placed", "color": "#8a6fb3" },
+    { "id": "roof", "name": "Roof deck on", "short": "Roof deck", "element": "roof", "atLeast": "deck", "unit": "bays", "milestone": "First roof deck on", "color": "#2f8f8c" },
+    { "id": "membrane", "name": "Roof membrane finished", "short": "Roof membrane", "element": "roof", "atLeast": "membrane", "unit": "bays", "milestone": "First roof membrane finished", "color": "#c26a2d" },
+    { "id": "walls", "name": "Walls closed", "short": "Walls", "element": "walls", "atLeast": "sheathing", "unit": "wall sections", "milestone": "First wall closed", "color": "#9c8515" }
+  ],
+  "kinds": {
+    "building": {
+      "name": "Building",
+      "elements": ["ground", "foundation", "frame", "floors", "roof", "walls"],
+      "metrics": ["foundations", "frame", "floors", "roof", "membrane", "walls"],
+      "headline": "frame",
+      "milestones": ["cleared", "foundations", "frame", "floors", "roof", "membrane", "walls"]
+    },
+    "ground": {
+      "name": "Site area",
+      "elements": ["ground"],
+      "metrics": ["cleared", "surfaced"],
+      "headline": "surfaced",
+      "milestones": ["cleared", "surfaced"],
+      "showUndisturbed": true
+    }
+  }
+}

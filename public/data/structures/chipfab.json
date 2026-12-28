@@ -1,0 +1,20 @@
+{
+  "id": "chipfab",
+  "name": "Chip fab",
+  "kind": "building",
+  "modelRev": 1,
+  "placement": "mapped",
+  "zones": [
+    {
+      "id": "main",
+      "center": [993, 178],
+      "angle": 270.5,
+      "columns": { "count": 18, "size": 25 },
+      "rows": { "count": 6, "size": 25 },
+      "slab": 0.6,
+      "floors": [],
+      "top": 24
+    }
+  ],
+  "camera": { "bearing": 106, "elevation": 29.79, "distance": 760 }
+}

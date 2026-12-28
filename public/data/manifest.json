@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "structures": ["optimus", "chipfab", "cortex", "lonetree"]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "site.geo.schema.json",
+  "title": "site.geo.json: the surroundings, extracted from the map. Do not edit by hand: use site.overrides.json",
+  "type": "object", "required": ["schemaVersion", "source", "attribution", "origin", "layers"], "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "source": { "type": "string" },
+    "attribution": {
+      "type": "object", "required": ["text", "url"], "additionalProperties": false,
+      "properties": { "text": { "type": "string" }, "url": { "type": "string", "pattern": "^https://" } }
+    },
+    "origin": {
+      "description": "Where on earth x = 0, y = 0 is. null: not recorded yet",
+      "oneOf": [
+        { "type": "null" },
+        { "type": "object", "required": ["lat", "lon"], "additionalProperties": false, "properties": { "lat": { "type": "number" }, "lon": { "type": "number" }, "rotation": { "type": "number" } } }
+      ]
+    },
+    "layers": {
+      "type": "object", "additionalProperties": false,
+      "required": ["buildings", "roads", "rivers", "water", "parking", "construction", "woodland", "substations", "trees"],
+      "properties": {
+        "buildings": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "height", "outline"], "additionalProperties": false,
+            "properties": { "id": { "type": "string" }, "height": { "type": "number", "exclusiveMinimum": 0 }, "outline": { "$ref": "common.schema.json#/$defs/outline" } }
+          }
+        },
+        "roads": { "$ref": "#/$defs/ways" },
+        "rivers": { "$ref": "#/$defs/ways" },
+        "water": { "$ref": "#/$defs/areas" },
+        "parking": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["angle", "outline"], "additionalProperties": false,
+            "properties": { "angle": { "description": "Direction of the rows of cars, in degrees", "type": "number" }, "outline": { "$ref": "common.schema.json#/$defs/outline" } }
+          }
+        },
+        "construction": { "$ref": "#/$defs/areas" },
+        "woodland": { "$ref": "#/$defs/areas" },
+        "substations": { "$ref": "#/$defs/areas" },
+        "trees": { "description": "x, y, radius, x, y, radius, ...", "type": "array", "items": { "type": "number" } }
+      }
+    }
+  },
+  "$defs": {
+    "ways": {
+      "type": "array",
+      "items": { "type": "object", "required": ["width", "line"], "additionalProperties": false, "properties": { "width": { "type": "number", "exclusiveMinimum": 0 }, "line": { "$ref": "common.schema.json#/$defs/line" } } }
+    },
+    "areas": {
+      "type": "array",
+      "items": { "type": "object", "required": ["outline"], "additionalProperties": false, "properties": { "outline": { "$ref": "common.schema.json#/$defs/outline" } } }
+    }
+  }
+}

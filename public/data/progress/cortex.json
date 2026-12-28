@@ -1,0 +1,87 @@
+{
+  "structure": "cortex",
+  "modelRev": 1,
+  "basis": "illustrative",
+  "flights": [
+    { "flight": "2026-04-01", "updates": [
+      {"element":"ground","stage":"surfaced","bays":["A01","A02","A03","A04","B01","B02","B03","B04","C01","C02","C03","C04","D01","D02","D03","D04"]},
+      {"element":"foundation","stage":"poured","bays":["A01","A02","A03","A04","B01","B02","B03","B04","C01","C02","C03","C04","D01","D02","D03","D04"]}
+    ] },
+    { "flight": "2026-07-08", "updates": [
+      {"element":"frame","stage":"columns","bays":["A01","B01","C01","D01"]}
+    ] },
+    { "flight": "2026-07-15", "updates": [
+      {"element":"frame","stage":"columns","bays":["A02","B02","C02","D02"]},
+      {"element":"frame","stage":"complete","bays":["A01","B01","C01","D01"]}
+    ] },
+    { "flight": "2026-07-22", "updates": [
+      {"element":"frame","stage":"columns","bays":["A03","B03","C03","D03"]},
+      {"element":"frame","stage":"complete","bays":["A02","B02","C02","D02"]}
+    ] },
+    { "flight": "2026-07-29", "updates": [
+      {"element":"frame","stage":"columns","bays":["A04","B04","C04","D04"]},
+      {"element":"frame","stage":"complete","bays":["A03","B03","C03","D03"]}
+    ] },
+    { "flight": "2026-08-05", "updates": [
+      {"element":"frame","stage":"complete","bays":["A04","B04","C04","D04"]}
+    ] },
+    { "flight": "2026-09-02", "updates": [
+      {"element":"roof","stage":"deck","bays":["A01","B01","C01","D01"]}
+    ] },
+    { "flight": "2026-09-16", "updates": [
+      {"element":"roof","stage":"deck","bays":["A02","B02","C02","D02"]},
+      {"element":"roof","stage":"vapour-barrier","bays":["A01","B01","C01","D01"]}
+    ] },
+    { "flight": "2026-09-23", "updates": [
+      {"element":"roof","stage":"deck","bays":["A03","B03","C03","D03"]}
+    ] },
+    { "flight": "2026-09-30", "updates": [
+      {"element":"roof","stage":"vapour-barrier","bays":["A02","B02","C02","D02"]},
+      {"element":"roof","stage":"insulation","bays":["A01","B01","C01","D01"]}
+    ] },
+    { "flight": "2026-10-07", "updates": [
+      {"element":"roof","stage":"deck","bays":["A04","B04","C04","D04"]},
+      {"element":"roof","stage":"vapour-barrier","bays":["A03","B03","C03","D03"]}
+    ] },
+    { "flight": "2026-10-14", "updates": [
+      {"element":"roof","stage":"insulation","bays":["A02","B02","C02","D02"]},
+      {"element":"roof","stage":"membrane","bays":["A01","B01","C01","D01"]}
+    ] },
+    { "flight": "2026-10-21", "updates": [
+      {"element":"roof","stage":"vapour-barrier","bays":["A04","B04","C04","D04"]},
+      {"element":"roof","stage":"insulation","bays":["A03","B03","C03","D03"]},
+      {"element":"walls","part":"row-","stage":"framing","bays":["A01"]}
+    ] },
+    { "flight": "2026-10-28", "updates": [
+      {"element":"roof","stage":"membrane","bays":["A02","B02","C02","D02"]},
+      {"element":"walls","part":"row-","stage":"framing","bays":["A02"]}
+    ] },
+    { "flight": "2026-11-04", "updates": [
+      {"element":"roof","stage":"insulation","bays":["A04","B04","C04","D04"]},
+      {"element":"roof","stage":"membrane","bays":["A03","B03","C03","D03"]},
+      {"element":"walls","part":"row-","stage":"framing","bays":["A03"]},
+      {"element":"walls","part":"row-","stage":"sheathing","bays":["A01"]}
+    ] },
+    { "flight": "2026-11-11", "updates": [
+      {"element":"walls","part":"row-","stage":"framing","bays":["A04"]},
+      {"element":"walls","part":"row-","stage":"sheathing","bays":["A02"]}
+    ] },
+    { "flight": "2026-11-18", "updates": [
+      {"element":"roof","stage":"membrane","bays":["A04","B04","C04","D04"]},
+      {"element":"walls","part":"row-","stage":"sheathing","bays":["A03"]}
+    ] },
+    { "flight": "2026-11-25", "updates": [
+      {"element":"walls","part":"row-","stage":"sheathing","bays":["A04"]},
+      {"element":"walls","part":"row-","stage":"weather-barrier","bays":["A01"]}
+    ] },
+    { "flight": "2026-12-02", "updates": [
+      {"element":"walls","part":"row-","stage":"weather-barrier","bays":["A02"]}
+    ] },
+    { "flight": "2026-12-09", "updates": [
+      {"element":"walls","part":"row-","stage":"weather-barrier","bays":["A03"]}
+    ] },
+    { "flight": "2026-12-16", "updates": [
+      {"element":"walls","part":"row-","stage":"weather-barrier","bays":["A04"]}
+    ] }
+  ]
+}

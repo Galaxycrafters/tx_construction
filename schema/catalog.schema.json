@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "catalog.schema.json",
+  "title": "catalog.json: what can be built in a bay, in which stages, and what is counted",
+  "type": "object", "required": ["schemaVersion", "elements", "metrics", "kinds"], "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "elements": { "description": "In building order, from the ground up", "type": "array", "items": { "$ref": "#/$defs/element" }, "minItems": 1 },
+    "metrics": { "type": "array", "items": { "$ref": "#/$defs/metric" }, "minItems": 1 },
+    "kinds": { "type": "object", "propertyNames": { "$ref": "common.schema.json#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/kind" } }
+  },
+  "$defs": {
+    "element": {
+      "type": "object", "required": ["id", "name", "per", "stages"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "type": "string" },
+        "per": { "description": "How many a bay has: one, one per floor, or one per outer side", "enum": ["bay", "floor", "side"] },
+        "draw": { "description": "The drawer in js/view/layers/elements.js. Left out: a plain coloured top", "type": "string" },
+        "plan": { "description": "How the bay plan shows it: fills the square, a frame, the outer edge, or not at all", "enum": ["fill", "frame", "edge", null] },
+        "none": { "description": "What to say about a bay where it has not started", "type": "string" },
+        "nowCount": { "description": "For an element with several parts: {done} of {total}", "type": "string" },
+        "stages": { "description": "From the first to the last", "type": "array", "items": { "$ref": "#/$defs/stage" }, "minItems": 1, "maxItems": 254 }
+      }
+    },
+    "stage": {
+      "type": "object", "required": ["id", "color"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "now": { "description": "Its words in a sentence about the bay's current state", "type": "string" },
+        "history": { "description": "Its line in a bay's history. Can use {part}, {total} and {side}. Left out: no line", "type": "string" },
+        "legend": { "description": "Its name in the model's legend. Left out: not in the legend", "type": "string" },
+        "planLegend": { "description": "Its name in the bay plan's legend, where that differs", "type": "string" },
+        "swatch": { "enum": ["fill", "outline"] },
+        "style": { "description": "A variant the element's drawer knows", "type": "string" },
+        "active": { "description": "Work is going on right there: the model shows a crane", "type": "boolean" },
+        "color": { "$ref": "common.schema.json#/$defs/color" },
+        "edge": { "$ref": "common.schema.json#/$defs/color" }
+      }
+    },
+    "metric": {
+      "description": "Counts the parts of an element that have reached a stage",
+      "type": "object", "required": ["id", "name", "short", "element", "atLeast", "unit", "milestone", "color"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "type": "string" },
+        "short": { "type": "string" },
+        "element": { "type": "string" },
+        "atLeast": { "type": "string" },
+        "unit": { "type": "string" },
+        "milestone": { "type": "string" },
+        "color": { "description": "Its line in the progress chart, on both looks", "type": "string" }
+      }
+    },
+    "kind": {
+      "type": "object", "required": ["name", "elements", "metrics", "headline", "milestones"], "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "elements": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+        "metrics": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+        "headline": { "description": "The metric that stands for the whole structure", "type": "string" },
+        "milestones": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "showUndisturbed": { "description": "Draw bays where nothing has started", "type": "boolean" }
+      }
+    }
+  }
+}

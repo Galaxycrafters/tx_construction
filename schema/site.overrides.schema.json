@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "site.overrides.schema.json",
+  "title": "site.overrides.json: what we add to the map by hand",
+  "type": "object", "required": ["camera", "labels", "roofUnits", "buildings"], "additionalProperties": false,
+  "properties": {
+    "camera": {
+      "description": "The view of the whole site",
+      "type": "object", "required": ["target", "bearing", "elevation", "distance"], "additionalProperties": false,
+      "properties": {
+        "target": { "$ref": "common.schema.json#/$defs/point" },
+        "bearing": { "$ref": "common.schema.json#/$defs/bearing" },
+        "elevation": { "$ref": "common.schema.json#/$defs/elevation" },
+        "distance": { "$ref": "common.schema.json#/$defs/distance" }
+      }
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["text", "at", "height"], "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string" },
+          "at": { "$ref": "common.schema.json#/$defs/point" },
+          "height": { "type": "number", "minimum": 0 },
+          "far": { "description": "Also show it when it is far away", "type": "boolean" }
+        }
+      }
+    },
+    "roofUnits": {
+      "description": "Equipment on the roof of a map building, by building id: x, y, x, y, ...",
+      "type": "object", "additionalProperties": { "type": "array", "items": { "type": "number" } }
+    },
+    "buildings": {
+      "description": "Corrections to map buildings, by building id",
+      "type": "object",
+      "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "height": { "type": "number", "exclusiveMinimum": 0 }, "hide": { "type": "boolean" } } }
+    }
+  }
+}

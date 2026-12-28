@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "flights.schema.json",
+  "title": "flights.json: every flight, oldest first",
+  "type": "object", "required": ["basis", "credit", "channel", "flights"], "additionalProperties": false,
+  "properties": {
+    "basis": { "$ref": "common.schema.json#/$defs/basis" },
+    "credit": { "type": "string" },
+    "channel": { "description": "Where to send people when a flight has no video link", "type": "string", "pattern": "^https://" },
+    "flights": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "date"], "additionalProperties": false,
+        "properties": {
+          "id": { "description": "The date, with a letter after it for a second flight on the same day", "$ref": "common.schema.json#/$defs/flightId" },
+          "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "title": { "type": "string" },
+          "video": { "type": "string", "pattern": "^https://" }
+        }
+      }
+    }
+  }
+}
