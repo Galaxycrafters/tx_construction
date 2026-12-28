@@ -22,7 +22,7 @@ function drawZone(f, s, zone) {
 
     const marks = () => {
       if (f.changes && s.progress.changed(bay.index, f.flight)) f.fill(b.ring(top), f.pal.changeFill, f.pal.change, 1.6);
-      if (f.bay && f.bay.structure === s.id && f.bay.id === bay.id) f.fill(b.ring(top), f.pal.selectFill, f.pal.select, 2.5);
+      if (f.bay && f.bay.structure === s.id && f.bay.id === bay.id) { f.fill(b.ring(top), f.pal.selectFill, f.pal.halo, 5); f.fill(b.ring(top), null, f.pal.select, 2.5); }
     };
     if (!inside.some((x) => x.drawer.stand || x.drawer.face)) { marks(); continue; }
     f.stand(...bay.center, s.height / 2, () => {
