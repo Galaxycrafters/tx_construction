@@ -1,0 +1,12 @@
+{
+  "name": "tx-construction",
+  "private": true,
+  "type": "module",
+  "description": "Giga Texas Build Tracker. The site itself is the static files in public/; this package only holds the tests and tools.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "node tools/serve.mjs"
+  }
+}
