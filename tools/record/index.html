@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record a flight</title>
+<!-- YouTube only plays a video in a page that says where it is -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/tx_construction/css/tokens.css">
+<link rel="stylesheet" href="/tx_construction/css/site.css">
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+  .bar h1 { font-size: 20px; }
+  select, input[type='text'] { min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--round); background: var(--card); color: inherit; font: inherit; max-width: 100%; }
+  .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; padding: 16px 24px 32px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .player { aspect-ratio: 16 / 9; background: var(--panel); border: 1px solid var(--line); display: grid; place-items: center; text-align: center; }
+  .player iframe { width: 100%; height: 100%; border: 0; }
+  .plan-box { position: relative; user-select: none; }
+  .plan-box canvas { display: block; width: 100%; }
+  .plan-box .over { position: absolute; inset: 0; height: 100%; cursor: crosshair; touch-action: none; }
+  .element { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
+  .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .choices .btn { min-height: 34px; padding: 0 10px; font-size: 13px; gap: 6px; }
+  .choices .btn i { width: 12px; height: 12px; border: 1px solid #7d8998; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .lines { margin: 0; padding: 0; list-style: none; }
+  .lines li { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .problem { color: var(--hi); }
+  @media (max-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

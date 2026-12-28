@@ -14,6 +14,7 @@ This project was scaffolded by the Project Manager. It is configured to work wit
 - `pipeline/` — from video to progress, in Python; see `pipeline/README.md`. Never run it on Joe's footage without his agreement, and never download his videos
 - `tools/` — preview server and other development tools (Node, never shipped)
 - `tools/osm-extract.mjs` — rebuilds the surroundings in `site.geo.json` from OpenStreetMap (`npm run map`)
+- `tools/record.mjs` — the page for recording what a video shows, on this computer only (`npm run record`)
 - `tools/fetch-flights.mjs` — brings `flights.json` up to date with Joe's YouTube channel (`npm run flights`)
 - `tools/remap-bays.mjs` — carries a structure's history over to a new grid of bays
 - `tools/reference/site.js` — the design's own script; the tests compare the site's numbers with it. Do not edit

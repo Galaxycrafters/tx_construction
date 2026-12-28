@@ -23,7 +23,7 @@ test('progress rows, structure cards and change lists', () => {
     assert.deepEqual(stats.siteRows(k).map((r) => [r.id, r.name, r.percent, r.note]), plain(T.siteRows(k)).map((r) => [r.id, r.name, r.pct, r.note]));
     // Where the design highlights bays but has no words for the change, we do say something.
     const wordless = (c) => /^\d+ bays? moved to the next stage$/.test(c.text);
-    assert.deepEqual(stats.changes(k).filter((c) => !wordless(c)), plain(T.changes(k)));
+    assert.deepEqual(stats.changes(k).filter((c) => !wordless(c)).map(({ id, name, text }) => ({ id, name, text })), plain(T.changes(k)));
     for (const c of stats.changes(k).filter(wordless)) assert.equal(parseInt(c.text, 10), T.series(T.struct(c.id))[k].moved);
     assert.equal(stats.moved(k), T.moved(k));
     for (const s of data.structures) {

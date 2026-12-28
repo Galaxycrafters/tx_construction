@@ -8,6 +8,7 @@ import { buildFlights } from '../public/js/core/flights.js';
 import { buildCatalog } from '../public/js/model/catalog.js';
 import { buildStructure } from '../public/js/model/structure.js';
 import { readDesign as readData, serveDesign } from '../tools/design-data.mjs';
+import { routes } from '../tools/record.mjs';
 import { remap } from '../tools/remap-bays.mjs';
 import { serve } from '../tools/serve.mjs';
 
@@ -319,7 +320,7 @@ visit('real flights link to their videos, and made-up progress is called that', 
   assert.equal(await first.locator('.video-title a').getAttribute('href'), href);
   assert.equal(await first.locator('.video-title').textContent(), newest.title);
   await page.getByText('What changed in the model is not: it is made up').waitFor();
-  for (const [path, words] of [['index.html', 'The changes below are not'], ['model.html', 'Made up, not seen in Joe'], ['building.html?id=chipfab&bay=A01', 'Made up, not seen in Joe']]) {
+  for (const [path, words] of [['index.html', 'The changes below are not'], ['model.html?view=chipfab&bay=A01', 'Made up, not seen in Joe'], ['building.html?id=chipfab&bay=A01', 'Made up, not seen in Joe']]) {
     await page.goto(server.url + path);
     await page.getByText(words).first().waitFor();
     await page.locator('.badge', { hasText: 'Illustrative progress data' }).waitFor();
@@ -352,4 +353,68 @@ visit('no images of the videos, and no claim that Joe takes part', 'building.htm
     assert.match(text, /not affiliated with or endorsed by Tesla, SpaceX or Joe Tegtmeyer/i, path);
   }
 }, { today: true });
+
+// ---- the recording page ----
+it('a flight is recorded while watching it, and shows on the site', async () => {
+  const written = {}, own = await serve(0, routes(async (id, text) => { written[id] = JSON.parse(text); }));
+  const context = await browser.newContext({ viewport: { width: 1500, height: 1100 } }), page = await context.newPage(), errors = [];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', (e) => errors.push(e.message));
+  // a stand-in for YouTube's player, which is at 12:34
+  await context.route('https://www.youtube.com/iframe_api', (r) => r.fulfill({ contentType: 'text/javascript', body: 'window.YT = { Player: class { constructor(el, o) { window.asked = o; } getCurrentTime() { return 754.6; } destroy() {} } }; window.onYouTubeIframeAPIReady();' }));
+  const plan = page.locator('.plan-box .over'), press = (group, name) => page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).click();
+  try {
+    await page.goto(new URL('/record/', own.url).href);
+    await page.getByLabel('Structure').selectOption('cortex');
+    await page.getByText('is made up. Start its real record').waitFor();
+    await page.getByRole('button', { name: /^Start the record/ }).click();
+    const asked = await page.evaluate(() => window.asked);
+    assert.equal(asked.videoId, new URL(newest.video).searchParams.get('v'));
+    assert.equal(asked.playerVars.start, newest.footage?.[0] ?? 0);
+    await page.waitForFunction(() => document.getElementById('time').value === '12:34');
+
+    // everything has its slab; the first two columns, dragged over, have a roof
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await press('Foundation', 'Poured');
+    await page.getByRole('button', { name: 'None', exact: true }).click();
+    const box = await plan.boundingBox();
+    await page.mouse.move(box.x + box.width * 0.05, box.y + box.height * 0.05); await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.95, { steps: 5 }); await page.mouse.up();
+    await page.getByText('8 bays selected').waitFor();
+    // a click takes one out again
+    await plan.click({ position: { x: box.width * 0.12, y: box.height * 0.12 } });
+    await page.getByText('7 bays selected').waitFor();
+    await page.locator('#time').fill('20:00');
+    await press('Roof', 'Membrane');
+    await page.getByText('Roof, membrane: 7 bays changed.').waitFor();
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await press('Roof', 'Deck');
+    await press('Walls', 'Sheathing');
+    await page.getByText('Not saved: Cortex 2 extension').waitFor();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByText('Everything is saved').waitFor();
+    assert.deepEqual(errors, []);
+
+    const [entry] = written.cortex.flights, line = (element, part) => entry.updates.find((u) => u.element === element && u.part === part);
+    assert.deepEqual([written.cortex.basis, written.cortex.flights.length, entry.flight], ['observed', 1, newest.id]);
+    assert.deepEqual([line('foundation').bays.length, line('foundation').seen], [16, 754]);
+    assert.deepEqual([line('roof').stage, line('roof').bays.length, line('roof').seen, line('roof').bays.includes('A01')], ['deck', 7, 1200, false]);
+    assert.deepEqual(line('walls', 'row-').bays, ['A02']);
+
+    // the site with this record: one structure is real, the others are not
+    await page.route('**/data/progress/cortex.json', (r) => r.fulfill({ json: written.cortex }));
+    await page.goto(own.url + 'building.html?id=cortex&bay=A02');
+    await page.locator('.badge', { hasText: 'Partly illustrative progress data' }).waitFor();
+    assert.equal(await page.locator('main .tag').count(), 0, 'nothing here is made up');
+    assert.equal(await page.locator('.bay dl a').first().getAttribute('href'), `${newest.video}&t=1200s`);
+    await page.locator('.progress', { hasText: 'Roof deck on' }).getByText('44%').waitFor();
+    await page.getByRole('button', { name: 'Previous flight' }).click();
+    await page.getByText('Not recorded yet on').first().waitFor();
+    await page.locator('.progress', { hasText: 'Roof deck on' }).getByText('–').waitFor();
+    await page.goto(own.url + 'model.html');
+    assert.equal(await page.locator('.pick', { hasText: 'Cortex 2 extension' }).locator('.tag').count(), 0);
+    assert.ok(await page.locator('.pick', { hasText: 'Chip fab' }).locator('.tag').count() > 0);
+    assert.deepEqual(errors, []);
+    if (process.env.SHOT3) { await page.goto(new URL('/record/', own.url).href); await page.getByLabel('Structure').selectOption('cortex'); await page.waitForTimeout(400); await page.getByRole('button', { name: 'All', exact: true }).click(); await page.screenshot({ path: process.env.SHOT3 }); }
+  } finally { await context.close(); own.close(); }
+});
 });

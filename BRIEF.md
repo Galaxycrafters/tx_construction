@@ -6,7 +6,7 @@ A website that shows how Giga Texas is being built, bay by bay. Every tracked st
 on a grid of bays. Pick a building, a bay and a flight, and see what stood there on that date.
 
 The record comes from what Joe Tegtmeyer's public flyover videos show. Someone watches a flight and notes what
-stands in each bay. The site links to his videos and shows none of his images.
+stands in each bay, on a page made for it (`npm run record`). The site links to his videos and shows none of his images.
 
 Joe Tegtmeyer is not involved in the site, and the site must not suggest that he is. If he agrees to it, stills from
 his videos could be matched to the model and read by an AI (see `pipeline/`). Until then nothing is downloaded or copied.

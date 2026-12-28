@@ -11,7 +11,7 @@ After any change, run `npm run validate`, and `npm test` before a pull request.
 | Correct a height, or where a structure stands | its file in `structures/` |
 | Change its bays | its file in `structures/`: change the grid, raise `modelRev`, and run `node tools/remap-bays.mjs <id>` |
 | Bring the flights up to date | run `npm run flights`, or `npm run flights -- --check` to only see what is new |
-| Record what a flight showed | an entry at the end of the `progress/` files |
+| Record what a flight showed | run `npm run record` |
 | Bring the surroundings up to date with the map | run `npm run map`, or `npm run map -- --check` to only see what changed |
 | Correct or add to the surroundings | `site.overrides.json`. `site.geo.json` comes from the map and is not edited by hand |
 
@@ -59,6 +59,25 @@ date and time, his title, the video, and where in it the flight starts and ends.
 
 Illustrative progress is spread over the flights there are: the tool rewrites it after adding any. Logs with real
 progress are never touched. The tests use the design's own 38 weekly flights, so new flights do not change them.
+
+## Recording progress
+
+`npm run record` opens a page at <http://localhost:8170/record/>, on this computer only. Joe's video plays there in
+YouTube's own player, next to the plan of a structure:
+
+1. Choose a flight and a structure. The first time, press "Start the record": the made-up progress of that structure
+   makes way for a real one.
+2. Select bays by clicking them or dragging over them, and say what stands there. What must be under it is filled in:
+   a roof brings the steel, the foundation and cleared ground (`after` in the catalog).
+3. The moment in the video goes along, and the site links to it.
+4. Press Save. The page writes `public/data/progress/<id>.json`. Commit it to put it on the site.
+
+What the record says, and what it does not:
+
+- The first flight in a record is its starting point. Before it, the site says "Not recorded yet".
+- A flight you looked at without noting a change is in the record with no updates: "No change". One that is missing
+  has not been looked at, and the site says that too.
+- A structure is either made up or recorded. The site marks what is made up as long as there is any.
 
 ## How the model is drawn
 

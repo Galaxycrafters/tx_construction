@@ -4,7 +4,7 @@ import { BayCard } from '../parts/bay-card.js';
 import { BayPlan } from '../parts/bay-plan.js';
 import { ProgressChart } from '../parts/chart.js';
 import { Model, ZoomButtons } from '../parts/model.js';
-import { ProgressRows } from '../parts/progress-rows.js';
+import { MadeUp, ProgressRows } from '../parts/progress-rows.js';
 import { Timeline } from '../parts/timeline.js';
 import { startPage, structureUrl } from '../shell.js';
 import { param, urlFor, useShown } from '../url-state.js';
@@ -46,7 +46,7 @@ function Structure({ data, stats, look, structure }) {
           <${Timeline} flights=${flights} flight=${flight} onFlight=${(k) => change({ flight: k })} changes=${changes} onChanges=${setChanges} />
         </section>
         <aside>
-          <div class="card"><h2>Progress on ${date}</h2><${ProgressRows} stats=${stats} structure=${structure} flight=${flight} /></div>
+          <div class="card"><h2>Progress on ${date} <${MadeUp} when=${flights.real && structure.progress.madeUp} /></h2><${ProgressRows} stats=${stats} structure=${structure} flight=${flight} /></div>
           ${bay ? html`<${BayCard} data=${data} structure=${structure} bay=${bay} flight=${flight} onClose=${() => change({ bay: null })} />`
             : html`<div class="hint">Select a bay in the model or on the plan to see its history.</div>`}
         </aside>
@@ -57,7 +57,7 @@ function Structure({ data, stats, look, structure }) {
 
       <div class="pair">
         <${Dated} title="Milestones" rows=${stats.milestones(structure).map((m) => [m.date, m.text])} />
-        <${Dated} title="Recent flights" rows=${recentFlights(stats, flights, structure, flight)} note=${flights.real && structure.progress.basis === 'illustrative' && 'The flights are real. What changed on them is made up.'}><a class="tall" href="flights.html">See every flight</a><//>
+        <${Dated} title="Recent flights" rows=${recentFlights(stats, flights, structure, flight)} note=${flights.real && structure.progress.madeUp && 'The flights are real. What changed on them is made up.'}><a class="tall" href="flights.html">See every flight</a><//>
       </div>
     </main>`;
 }
@@ -74,7 +74,7 @@ function factsOf({ zones, bays, floors, placement, height, kind }) {
 
 function recentFlights(stats, flights, structure, flight) {
   const rows = [];
-  for (let k = flight; k >= 0 && rows.length < RECENT; k--) rows.push([flights.list[k].label, k ? stats.changeText(structure, k) || 'No change picked up' : 'The first flight in this record']);
+  for (let k = flight; k >= 0 && rows.length < RECENT; k--) rows.push([flights.list[k].label, !structure.progress.known(k) ? 'Not recorded yet' : k === structure.progress.from ? 'The first flight in this record' : stats.changeText(structure, k) || (structure.progress.looked(k) ? 'No change' : 'Nobody has noted yet what this flight shows')]);
   return rows;
 }
 

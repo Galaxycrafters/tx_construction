@@ -2,7 +2,7 @@ import { html, useRef, useState } from '../../vendor/htm-preact.js';
 import { BayCard } from '../parts/bay-card.js';
 import { Legend, modelLegend } from '../parts/legend.js';
 import { Model, ZoomButtons } from '../parts/model.js';
-import { Meter, ProgressRows } from '../parts/progress-rows.js';
+import { MadeUp, Meter, ProgressRows } from '../parts/progress-rows.js';
 import { Timeline } from '../parts/timeline.js';
 import { startPage } from '../shell.js';
 import { urlFor, useShown } from '../url-state.js';
@@ -37,22 +37,22 @@ function SiteModel({ data, stats, look }) {
       </section>
 
       <aside>
-        ${structure ? html`<${StructurePanel} stats=${stats} structure=${structure} flight=${flight} date=${date} />`
+        ${structure ? html`<${StructurePanel} real=${data.flights.real} stats=${stats} structure=${structure} flight=${flight} date=${date} />`
           : html`<${SitePanel} data=${data} stats=${stats} flight=${flight} date=${date} onGo=${go} />`}
         ${structure && (bay ? html`<${BayCard} data=${data} structure=${structure} bay=${bay} flight=${flight} onClose=${() => change({ bay: null })} />`
           : html`<div class="hint">Select a bay in the model to see its history.</div>`)}
         ${structure && html`<a class="tall" href=${urlFor(data, 'building.html', { id: view, flight, bay })}>Open the full ${structure.kind.name.toLowerCase()} page</a>`}
-        ${data.illustrative && html`<div class="note">The site layout is real, from OpenStreetMap${data.flights.real && ', and so are the flights'}. The progress shown is illustrative${data.estimated.map((s) => `, and ${s.name} is placed by estimate`).join('')}.</div>`}
+        ${data.illustrative && html`<div class="note">The site layout is real, from OpenStreetMap${data.flights.real && ', and so are the flights'}. ${data.observed ? 'The progress marked “made up” is illustrative' : 'The progress shown is illustrative'}${data.estimated.map((s) => `, and ${s.name} is placed by estimate`).join('')}.</div>`}
       </aside>
     </main>`;
 }
 
 const Title = ({ kicker, title, sub }) => html`<div><div class="kicker">${kicker}</div><h1 class="panel-title">${title}</h1><div class="muted">${sub}</div></div>`;
 
-function StructurePanel({ stats, structure, flight, date }) {
+function StructurePanel({ real, stats, structure, flight, date }) {
   return html`
     <div class="card">
-      <${Title} kicker=${structure.kind.name} title=${structure.name} sub=${`${structure.bays.length} bays tracked, as of ${date}`} />
+      <${Title} kicker=${structure.kind.name} title=${structure.name} sub=${html`${structure.bays.length} bays tracked, as of ${date} <${MadeUp} when=${real && structure.progress.madeUp} />`} />
       <${ProgressRows} stats=${stats} structure=${structure} flight=${flight} sparklines />
     </div>`;
 }
@@ -66,14 +66,13 @@ function SitePanel({ data, stats, flight, date, onGo }) {
         <button type="button" class="pick" onClick=${() => onGo(s.id)}>
           <span class="row"><span class="strong grow">${s.name}</span><span class="value head">${s.percent}</span></span>
           <${Meter} percent=${s.percent} />
-          <span class="small muted">${s.note}</span>
+          <span class="small muted">${s.note} <${MadeUp} when=${data.flights.real && s.madeUp} /></span>
         </button>`)}
     </div>
     <div class="card">
       <h2>Changed on this flight</h2>
-      ${data.flights.real && data.illustrative && html`<p class="small muted">Made up, not seen in Joe's video.</p>`}
-      ${changes.map((c) => html`<button type="button" class="pick change-row" onClick=${() => onGo(c.id)}><span class="changed-mark"></span><span><span class="strong">${c.name}</span><br /><span class="muted">${c.text}</span></span></button>`)}
-      ${!changes.length && html`<p class="muted">${flight ? 'Nothing changed between this flight and the one before.' : 'This is the first flight, so there is nothing to compare it with.'}</p>`}
+      ${changes.map((c) => html`<button type="button" class="pick change-row" onClick=${() => onGo(c.id)}><span class="changed-mark"></span><span><span class="strong">${c.name}</span><br /><span class="muted">${c.text} <${MadeUp} when=${data.flights.real && c.madeUp} /></span></span></button>`)}
+      ${!changes.length && html`<p class="muted">${stats.silence(flight)}</p>`}
     </div>`;
 }
 

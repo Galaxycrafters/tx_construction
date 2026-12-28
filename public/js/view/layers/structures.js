@@ -22,6 +22,13 @@ function drawZone(f, s, zone) {
     const px = f.scale(corners[0][0][2]);
     // with room for the shadow and a crooked view, but not for bays that are nowhere near the screen
     if (!f.visible(corners.flatMap((c) => [c[0], c[zone.top]]), 45 * px)) continue;
+    // before the record starts there is only the grid: what stood there is not known
+    if (!s.progress.known(f.flight)) {
+      const ring = corners.map((c) => c[0]), chosen = f.bay && f.bay.structure === s.id && f.bay.id === bay.id;
+      f.fill(ring, null, f.edge(0.35), 0.7);
+      if (chosen) f.fill(ring, f.pal.selectFill, f.pal.select, 2.5);
+      continue;
+    }
     const inside = contents(s, bay, f.flight), top = topLevel(bay, inside), fine = corners.some((c) => c.includes(null)) ? 0 : f.fine(px);
     const b = {
       f, bay, zone, corners, px, fine, ring: (level) => corners.map((c) => c[level]), thin: Math.max(0.6, Math.min(2.2, 0.5 * px)),

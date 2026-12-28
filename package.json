@@ -15,7 +15,8 @@
     "test:pages": "node --test tests/pages.browser.mjs",
     "map": "node tools/osm-extract.mjs",
     "flights": "node --env-file-if-exists=.env tools/fetch-flights.mjs",
-    "test:pipeline": "python3 -B -m unittest discover pipeline/tests"
+    "test:pipeline": "python3 -B -m unittest discover pipeline/tests",
+    "record": "node tools/record.mjs"
   },
   "devDependencies": {
     "ajv": "8.21.0",

@@ -10,7 +10,7 @@
       ]
     },
     {
-      "id": "foundation", "name": "Foundation", "per": "bay", "draw": "surface", "plan": "fill",
+      "id": "foundation", "name": "Foundation", "after": [["ground", "cleared"]], "per": "bay", "draw": "surface", "plan": "fill",
       "stages": [
         { "id": "excavated", "now": "foundation excavated", "history": "Foundation excavated", "style": "trench", "planLegend": "Excavated", "color": { "tesla": "#b39d77", "spacex": "#3d3426" } },
         { "id": "rebar", "now": "rebar placed", "history": "Rebar placed", "planLegend": "Rebar", "style": "mesh", "color": { "tesla": "#9c8d76", "spacex": "#57493a" } },
@@ -18,20 +18,20 @@
       ]
     },
     {
-      "id": "frame", "name": "Steel frame", "per": "bay", "draw": "frame", "plan": "frame",
+      "id": "frame", "name": "Steel frame", "after": [["foundation", "poured"]], "per": "bay", "draw": "frame", "plan": "frame",
       "stages": [
         { "id": "columns", "now": "columns standing", "history": "Columns standing", "style": "columns", "active": true, "color": { "tesla": "#3d4d63", "spacex": "#b4c2d4" } },
         { "id": "complete", "now": "steel frame complete", "history": "Steel frame complete", "style": "complete", "legend": "Steel frame", "planLegend": "Steel, no roof yet", "swatch": "outline", "color": { "tesla": "#3d4d63", "spacex": "#b4c2d4" } }
       ]
     },
     {
-      "id": "floors", "name": "Floor decks", "per": "floor", "draw": "deck", "plan": null, "nowCount": "{done} of {total} floor decks",
+      "id": "floors", "name": "Floor decks", "after": [["frame", "complete"]], "per": "floor", "draw": "deck", "plan": null, "nowCount": "{done} of {total} floor decks",
       "stages": [
         { "id": "placed", "history": "Floor deck {part} of {total} placed", "color": { "tesla": "rgba(211,217,224,0.95)", "spacex": "rgba(124,134,148,0.95)" }, "edge": { "tesla": "#8793a3", "spacex": "#c6cfda" } }
       ]
     },
     {
-      "id": "roof", "name": "Roof", "per": "bay", "draw": "roof", "plan": "fill",
+      "id": "roof", "name": "Roof", "after": [["frame", "complete"]], "per": "bay", "draw": "roof", "plan": "fill",
       "stages": [
         { "id": "deck", "now": "roof deck on", "history": "Roof deck on", "style": "ribs", "legend": "Roof deck", "color": { "tesla": "#aab4c0", "spacex": "#8d98a6" } },
         { "id": "vapour-barrier", "now": "vapour barrier down", "history": "Vapour barrier down", "style": "sheets", "legend": "Vapour barrier", "color": { "tesla": "#3f86c9", "spacex": "#3f86c9" } },
@@ -40,7 +40,7 @@
       ]
     },
     {
-      "id": "walls", "name": "Walls", "per": "side", "draw": "wall", "plan": "edge",
+      "id": "walls", "name": "Walls", "after": [["frame", "complete"]], "per": "side", "draw": "wall", "plan": "edge",
       "stages": [
         { "id": "framing", "history": "Wall framing up, {side} side", "style": "framing", "color": { "tesla": "#3d4d63", "spacex": "#b4c2d4" } },
         { "id": "sheathing", "history": "Wall sheathed, {side} side", "legend": "Wall sheathing", "planLegend": "Wall closed", "color": { "tesla": "#e2c044", "spacex": "#d4b23c" } },

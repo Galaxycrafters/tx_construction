@@ -12,24 +12,31 @@ const TYPES = {
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp'
 };
 
-async function handle(req, res) {
+async function handle(req, res, extra) {
   const send = (code, body, headers = {}) => { res.writeHead(code, { 'cache-control': 'no-store', ...headers }); res.end(body); };
   let path;
   try { path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { return send(400, 'Bad request'); }
+  if (extra && await extra(req, res, path, send)) return undefined;
   if (path === '/' || path + '/' === BASE) return send(302, '', { location: BASE });
   if (!path.startsWith(BASE)) return send(404, 'Not found');
   let file = normalize(join(ROOT, path.slice(BASE.length)));
   if (file !== ROOT && !file.startsWith(ROOT.endsWith(sep) ? ROOT : ROOT + sep)) return send(403, 'Forbidden');
   try {
     if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-    send(200, await readFile(file), { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    send(200, await readFile(file), { 'content-type': typeOf(file) });
   } catch { send(404, 'Not found'); }
 }
 
-/** Starts the server and resolves to { url, close }. Port 0 picks a free one. */
-export function serve(port = 0) {
+/** The type a file is sent as. */
+export const typeOf = (file) => TYPES[extname(file)] || 'application/octet-stream';
+
+/**
+ * Starts the server and resolves to { url, close }. Port 0 picks a free one. `extra(req, res, path, send)` can answer
+ * more addresses, and returns true when it did.
+ */
+export function serve(port = 0, extra = null) {
   return new Promise((resolve, reject) => {
-    const server = createServer(handle);
+    const server = createServer((req, res) => handle(req, res, extra).catch((e) => { console.error(e); res.writeHead(500); res.end('Something went wrong'); }));
     server.once('error', reject);
     server.listen(port, '127.0.0.1', () => resolve({ url: `http://localhost:${server.address().port}${BASE}`, close: () => server.close() }));
   });

@@ -1,6 +1,7 @@
 # From video to progress
 
-The steps that turn a flight into progress on the site. Only the first exists. Matching stills to the model, reading
+The automatic way to turn a flight into progress on the site, for if Joe Tegtmeyer agrees to it. Until then progress is
+recorded by hand, with `npm run record`. Only the first step exists. Matching stills to the model, reading
 what is built, and Joe's review come after it.
 
 ## Before anything else: Joe's agreement
