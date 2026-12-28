@@ -11,12 +11,13 @@ This project was scaffolded by the Project Manager. It is configured to work wit
 - `public/js/model/`, `core/`, `view/` — reads the data files; counts and words; draws the model (one file per layer)
 - `public/js/app/` — the pages, their shared header and footer (`shell.js`), and the parts they are made of
 - `schema/` — a schema per data file, and `schema/README.md` on how to change the site model
+- `pipeline/` — from video to progress, in Python; see `pipeline/README.md`. Never run it on Joe's footage without his agreement, and never download his videos
 - `tools/` — preview server and other development tools (Node, never shipped)
 - `tools/osm-extract.mjs` — rebuilds the surroundings in `site.geo.json` from OpenStreetMap (`npm run map`)
 - `tools/fetch-flights.mjs` — brings `flights.json` up to date with Joe's YouTube channel (`npm run flights`)
 - `tools/remap-bays.mjs` — carries a structure's history over to a new grid of bays
 - `tools/reference/site.js` — the design's own script; the tests compare the site's numbers with it. Do not edit
-- `tests/` — run with `npm test`; `npm run validate` checks only the data.
+- `tests/` — run with `npm test`; `npm run test:pipeline` tests the pipeline; `npm run validate` checks only the data.
   `npm run test:pages` clicks through the pages in a browser, `npm run compare` draws the design's model next to ours and
   `npm run shots` pictures every page (these need `npx playwright install --with-deps chromium`)
 - `.github/workflows/claude.yml` — Claude Code agent on issues / `@claude` comments

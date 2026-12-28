@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stills of {{flight}}</title>
+<style>
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #171a20; background: #fff; }
+  header { position: sticky; top: 0; z-index: 1; padding: 14px 20px; background: #fff; border-bottom: 1px solid #d0d1d2; }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  p { margin: 0 0 10px; color: #5c5e62; }
+  button { min-height: 36px; margin: 0 6px 6px 0; padding: 0 14px; border: 1px solid #171a20; border-radius: 4px; background: none; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  textarea { display: block; width: 100%; box-sizing: border-box; height: 88px; font: 12px/1.4 ui-monospace, monospace; }
+  h2 { margin: 20px 20px 8px; font-size: 15px; }
+  .shot { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; padding: 0 20px; }
+  figure { margin: 0; }
+  figure button { display: block; width: 100%; min-height: 0; margin: 0; padding: 0; border: 3px solid transparent; }
+  figure button.in { border-color: #d6342c; }
+  img { display: block; width: 100%; }
+  figcaption { font-size: 12px; color: #5c5e62; }
+</style>
+<header>
+  <h1>Stills of {{flight}}</h1>
+  <p id="about"></p>
+  <div id="structures"></div>
+  <label for="out">pipeline/segments/{{flight}}.json</label>
+  <textarea id="out" spellcheck="false"></textarea>
+</header>
+<main></main>
+<script type="application/json" id="data">{{data}}</script>
+<script>
+  // Click the first and the last still that show a structure, then its name. The text goes into the segments file.
+  const data = JSON.parse(document.getElementById('data').textContent), out = document.getElementById('out'), about = document.getElementById('about');
+  const clock = (t) => { const s = Math.floor(t), h = Math.floor(s / 3600), two = (v) => String(v).padStart(2, '0'); return h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`; };
+  const add = (tag, parent, props = {}) => parent.appendChild(Object.assign(document.createElement(tag), props));
+  let first = null, last = null;
+  const segments = [], thumbs = [], names = [];
+
+  // what is assigned already, as runs of stills that follow each other
+  for (const s of data.structures) {
+    let run = null;
+    for (const still of data.stills) {
+      if (!still.structures.includes(s)) { run = null; continue; }
+      if (run && run.clip === still.clip) run.to = still.t; else segments.push(run = { structure: s, clip: still.clip, from: still.t, to: still.t });
+    }
+  }
+  function show() {
+    const [a, b] = [first, last ?? first].sort((x, y) => x - y);
+    thumbs.forEach((el, i) => { const on = first !== null && i >= a && i <= b; el.classList.toggle('in', on); el.setAttribute('aria-pressed', on); });
+    names.forEach((el) => { el.disabled = first === null; });
+    about.textContent = first === null ? `${data.stills.length} stills. Click the first and the last one that show a structure, then its name.`
+      : `${a === b ? data.stills[a].id : `${data.stills[a].id} to ${data.stills[b].id}`}. Which structure is this?`;
+    const sorted = [...segments].sort((x, y) => (x.clip === y.clip ? x.from - y.from : x.clip < y.clip ? -1 : 1));
+    out.value = `[\n${sorted.map((s) => '  ' + JSON.stringify({ structure: s.structure, ...(data.clips.length > 1 && { clip: s.clip }), from: clock(s.from), to: clock(Math.ceil(s.to)) })).join(',\n')}\n]\n`;
+  }
+  for (const s of data.structures) names.push(add('button', document.getElementById('structures'), {
+    type: 'button', textContent: s,
+    onclick() {
+      const [a, b] = [first, last ?? first].sort((x, y) => x - y);
+      // a range over several files becomes one segment for each
+      for (const { clip } of data.clips) { const part = data.stills.slice(a, b + 1).filter((x) => x.clip === clip); if (part.length) segments.push({ structure: s, clip, from: part[0].t, to: part.at(-1).t }); }
+      first = last = null; show();
+    }
+  }));
+  let box = null, key = null;
+  data.stills.forEach((still, i) => {
+    if (key !== still.clip + still.shot) {
+      key = still.clip + still.shot;
+      add('h2', document.querySelector('main'), { textContent: `${data.clips.length > 1 ? data.clips.find((c) => c.clip === still.clip).file + ', s' : 'S'}hot ${still.shot + 1}, from ${clock(still.t)}` });
+      box = add('div', document.querySelector('main'), { className: 'shot' });
+    }
+    const f = add('figure', box), b = add('button', f, { type: 'button', onclick() { if (first === null || last !== null) { first = i; last = null; } else last = i; show(); } });
+    add('img', b, { src: `small/${still.id}.jpg`, alt: `Still at ${clock(still.t)}`, loading: 'lazy' });
+    thumbs.push(b);
+    const c = add('figcaption', f);
+    add('a', c, { href: `${still.id}.jpg`, textContent: clock(still.t) });
+    if (data.video) { c.append(' · '); add('a', c, { href: `${data.video}&t=${Math.floor(still.t)}s`, textContent: 'video' }); }
+    if (still.structures.length) c.append(' · ' + still.structures.join(', '));
+  });
+  show();
+</script>

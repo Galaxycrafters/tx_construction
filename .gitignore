@@ -33,3 +33,8 @@ venv/
 
 # Screenshots from tools/shots.mjs
 shots/
+
+# Stills and videos stay out of the repository
+*.mp4
+*.mov
+/media/
