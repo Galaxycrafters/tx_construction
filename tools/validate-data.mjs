@@ -11,7 +11,7 @@ const SCHEMAS = new URL('../schema/', import.meta.url);
 /** Resolves to a list of problems. An empty list means the data is good. */
 export async function validateData(read = readData) {
   const ajv = new Ajv2020({ allErrors: true, strictTypes: false }), problems = [];
-  for (const file of await readdir(SCHEMAS)) ajv.addSchema(JSON.parse(await readFile(new URL(file, SCHEMAS), 'utf8')));
+  for (const file of (await readdir(SCHEMAS)).filter((f) => f.endsWith('.json'))) ajv.addSchema(JSON.parse(await readFile(new URL(file, SCHEMAS), 'utf8')));
 
   const check = async (path, schema) => {
     let data;
