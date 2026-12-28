@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "manifest.json: which structures the site tracks, in the order they are shown",
+  "type": "object", "required": ["schemaVersion", "structures"], "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "structures": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" }, "minItems": 1, "uniqueItems": true }
+  }
+}

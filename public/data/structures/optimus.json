@@ -1,0 +1,21 @@
+{
+  "id": "optimus",
+  "name": "Optimus factory",
+  "kind": "building",
+  "area": "North Campus",
+  "modelRev": 1,
+  "placement": "mapped",
+  "zones": [
+    {
+      "id": "main",
+      "center": [1679, 1899],
+      "angle": 241.3,
+      "columns": { "count": 37, "size": 25 },
+      "rows": { "count": 12, "size": 25 },
+      "slab": 0.6,
+      "floors": [8, 16, 24],
+      "top": 32
+    }
+  ],
+  "camera": { "bearing": 340.91, "elevation": 28.65, "distance": 1180 }
+}

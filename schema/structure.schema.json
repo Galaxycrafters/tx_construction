@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "structure.schema.json",
+  "title": "structures/<id>.json: the shape of one tracked structure",
+  "type": "object", "required": ["id", "name", "kind", "modelRev", "placement", "zones", "camera"], "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "type": "string" },
+    "kind": { "description": "A kind from the catalog", "type": "string" },
+    "area": { "description": "The part of the site it stands in", "type": "string" },
+    "modelRev": { "description": "Goes up when bays move, split, merge or get other names. The progress log has to follow", "type": "integer", "minimum": 1 },
+    "placement": { "enum": ["mapped", "estimated"] },
+    "zones": { "description": "One rectangle of bays each. Bays can be left out, and vary in size", "type": "array", "items": { "$ref": "#/$defs/zone" }, "minItems": 1 },
+    "camera": {
+      "type": "object", "required": ["bearing", "elevation", "distance"], "additionalProperties": false,
+      "properties": {
+        "target": { "description": "Left out: the middle of the structure", "$ref": "common.schema.json#/$defs/point" },
+        "bearing": { "$ref": "common.schema.json#/$defs/bearing" },
+        "elevation": { "$ref": "common.schema.json#/$defs/elevation" },
+        "distance": { "$ref": "common.schema.json#/$defs/distance" }
+      }
+    }
+  },
+  "$defs": {
+    "zone": {
+      "type": "object", "required": ["id", "center", "angle", "columns", "rows"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "prefix": { "description": "Goes before the bay names of this zone, to keep them apart from another zone's", "type": "string", "pattern": "^[A-Za-z0-9-]+$" },
+        "center": { "$ref": "common.schema.json#/$defs/point" },
+        "angle": { "description": "Direction the columns run in, in degrees counter-clockwise from east", "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+        "columns": { "$ref": "#/$defs/axis" },
+        "rows": { "$ref": "#/$defs/axis" },
+        "omit": { "description": "Bays inside the rectangle that do not exist, by name", "type": "array", "items": { "$ref": "common.schema.json#/$defs/bayId" }, "uniqueItems": true },
+        "slab": { "description": "Height of the slab, in metres", "type": "number", "exclusiveMinimum": 0 },
+        "floors": { "description": "Heights of the floor decks between slab and roof, lowest first", "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 } },
+        "top": { "description": "Height of the roof, in metres", "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "axis": {
+      "description": "Either so many bays of one size, or the size of each, in metres",
+      "oneOf": [
+        { "type": "object", "required": ["count", "size"], "additionalProperties": false, "properties": { "count": { "type": "integer", "minimum": 1 }, "size": { "type": "number", "exclusiveMinimum": 0 } } },
+        { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 1 }
+      ]
+    }
+  }
+}

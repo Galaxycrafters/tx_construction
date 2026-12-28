@@ -7,7 +7,11 @@ This project was scaffolded by the Project Manager. It is configured to work wit
 ## Layout
 - `BRIEF.md` — product / build brief, including the rules for the site model (read this first)
 - `public/` — static site served locally at `/tx_construction/` (Tailscale / host)
+- `public/data/` — everything the site knows: structures, stages, flights, progress, map
+- `schema/` — a schema per data file, and `schema/README.md` on how to change the site model
 - `tools/` — preview server and other development tools (Node, never shipped)
+- `tools/reference/site.js` — the design's own script; the tests compare the site's numbers with it. Do not edit
+- `tests/` — run with `npm test`; `npm run validate` checks only the data
 - `.github/workflows/claude.yml` — Claude Code agent on issues / `@claude` comments
 
 ## Local clone

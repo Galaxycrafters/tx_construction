@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "Shapes used by several data files",
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "bayId": { "type": "string", "pattern": "^[A-Za-z0-9-]*[A-Z][0-9]{2,}$" },
+    "flightId": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[a-z]?$" },
+    "point": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "line": { "description": "x, y, x, y, ... in metres", "type": "array", "items": { "type": "number" }, "minItems": 4 },
+    "outline": { "description": "x, y, x, y, ... in metres, not closed", "type": "array", "items": { "type": "number" }, "minItems": 6 },
+    "color": {
+      "description": "One CSS colour per look",
+      "type": "object", "required": ["tesla", "spacex"], "additionalProperties": false,
+      "properties": { "tesla": { "type": "string" }, "spacex": { "type": "string" } }
+    },
+    "basis": { "description": "illustrative: made up. observed: read from footage.", "enum": ["illustrative", "observed"] },
+    "bearing": { "description": "Compass bearing from the target to the camera, in degrees", "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+    "elevation": { "description": "Height of the camera above the horizon, in degrees", "type": "number", "minimum": 9, "maximum": 86 },
+    "distance": { "description": "Metres from the target to the camera", "type": "number", "minimum": 140, "maximum": 9000 }
+  }
+}

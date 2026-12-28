@@ -1,0 +1,20 @@
+{
+  "id": "cortex",
+  "name": "Cortex 2 extension",
+  "kind": "building",
+  "modelRev": 1,
+  "placement": "mapped",
+  "zones": [
+    {
+      "id": "main",
+      "center": [929, 994],
+      "angle": 60.9,
+      "columns": { "count": 4, "size": 25 },
+      "rows": { "count": 4, "size": 25 },
+      "slab": 0.6,
+      "floors": [],
+      "top": 14
+    }
+  ],
+  "camera": { "bearing": 97.4, "elevation": 28.65, "distance": 430 }
+}

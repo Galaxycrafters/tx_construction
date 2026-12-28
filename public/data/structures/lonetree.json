@@ -1,0 +1,17 @@
+{
+  "id": "lonetree",
+  "name": "Lone Tree Field",
+  "kind": "ground",
+  "modelRev": 1,
+  "placement": "estimated",
+  "zones": [
+    {
+      "id": "main",
+      "center": [2180, 1560],
+      "angle": 241.3,
+      "columns": { "count": 12, "size": 25 },
+      "rows": { "count": 10, "size": 25 }
+    }
+  ],
+  "camera": { "bearing": 148.97, "elevation": 35.52, "distance": 640 }
+}
