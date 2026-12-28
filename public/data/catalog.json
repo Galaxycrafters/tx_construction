@@ -4,16 +4,16 @@
     {
       "id": "ground", "name": "Ground", "per": "bay", "draw": "surface", "plan": "fill", "none": "Not started",
       "stages": [
-        { "id": "cleared", "now": "Ground cleared", "history": "Ground cleared", "color": { "tesla": "#d9c8a8", "spacex": "#4a4133" } },
-        { "id": "graded", "now": "Ground graded", "color": { "tesla": "#cdb991", "spacex": "#5a4e3b" } },
-        { "id": "surfaced", "now": "Ground surfaced", "history": "Ground graded and surfaced", "color": { "tesla": "#dcdad3", "spacex": "#5d6068" } }
+        { "id": "cleared", "now": "Ground cleared", "history": "Ground cleared", "planLegend": "Cleared ground", "color": { "tesla": "#d9c8a8", "spacex": "#4a4133" } },
+        { "id": "graded", "now": "Ground graded", "planLegend": "Graded ground", "color": { "tesla": "#cdb991", "spacex": "#5a4e3b" } },
+        { "id": "surfaced", "now": "Ground surfaced", "history": "Ground graded and surfaced", "planLegend": "Surfaced ground", "color": { "tesla": "#dcdad3", "spacex": "#5d6068" } }
       ]
     },
     {
       "id": "foundation", "name": "Foundation", "per": "bay", "draw": "surface", "plan": "fill",
       "stages": [
-        { "id": "excavated", "now": "foundation excavated", "history": "Foundation excavated", "color": { "tesla": "#b39d77", "spacex": "#3d3426" } },
-        { "id": "rebar", "now": "rebar placed", "history": "Rebar placed", "style": "mesh", "color": { "tesla": "#9c8d76", "spacex": "#57493a" } },
+        { "id": "excavated", "now": "foundation excavated", "history": "Foundation excavated", "planLegend": "Excavated", "color": { "tesla": "#b39d77", "spacex": "#3d3426" } },
+        { "id": "rebar", "now": "rebar placed", "history": "Rebar placed", "planLegend": "Rebar", "style": "mesh", "color": { "tesla": "#9c8d76", "spacex": "#57493a" } },
         { "id": "poured", "now": "foundation poured", "history": "Foundation poured", "style": "slab", "legend": "Slab", "color": { "tesla": "#c5cad1", "spacex": "#6d7682" } }
       ]
     },

@@ -57,6 +57,8 @@ export class SiteView {
     if (this.canvas) this.paint();
   }
   zoomBy(factor) {
+    this.stop();
+    this.onMove(true);
     this.look(zoomed(this.camera, factor));
     clearTimeout(this.settle);
     this.settle = setTimeout(() => this.onMove(false), 140);
