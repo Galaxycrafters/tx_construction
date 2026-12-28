@@ -10,7 +10,8 @@
     "serve": "node tools/serve.mjs",
     "test": "node --test",
     "validate": "node tools/validate-data.mjs",
-    "compare": "node tools/compare-view.mjs"
+    "compare": "node tools/compare-view.mjs",
+    "shots": "node tools/shots.mjs"
   },
   "devDependencies": {
     "ajv": "8.21.0",
