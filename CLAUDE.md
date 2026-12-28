@@ -1,16 +1,21 @@
 # Claude Code Instructions
 
 ## About this repo
+Giga Texas Build Tracker: a static website that shows the construction of Giga Texas bay by bay.
 This project was scaffolded by the Project Manager. It is configured to work with the Claude Code GitHub Actions workflow.
 
 ## Layout
-- `BRIEF.md` — product / build brief (read this first when present)
+- `BRIEF.md` — product / build brief, including the rules for the site model (read this first)
 - `public/` — static site served locally at `/tx_construction/` (Tailscale / host)
+- `tools/` — preview server and other development tools (Node, never shipped)
 - `.github/workflows/claude.yml` — Claude Code agent on issues / `@claude` comments
 
 ## Local clone
 On the project host the repo is cloned to:
 `/home/peeth/projects/tx_construction`
+
+The live site is served straight from that clone's `public/`, so whatever is checked out there is live.
+Develop in a git worktree and preview with `npm run serve`, which uses its own port.
 
 ## Behavior
 - Always work on a new branch, never commit directly to main
