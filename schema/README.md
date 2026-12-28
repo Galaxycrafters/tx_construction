@@ -9,7 +9,7 @@ After any change, run `npm run validate`, and `npm test` before a pull request.
 | Add or rename a stage (say, solar panels on the roof) | `catalog.json` |
 | Change what is counted, or its colour in the chart | `metrics` in `catalog.json` |
 | Correct a height, or where a structure stands | its file in `structures/` |
-| Change its bays | its file in `structures/`: change the grid, raise `modelRev`, and bring its progress log along |
+| Change its bays | its file in `structures/`: change the grid, raise `modelRev`, and run `node tools/remap-bays.mjs <id>` |
 | Record what a flight showed | add the flight to `flights.json`, and an entry at the end of the `progress/` files |
 | Bring the surroundings up to date with the map | run `npm run map`, or `npm run map -- --check` to only see what changed |
 | Correct or add to the surroundings | `site.overrides.json`. `site.geo.json` comes from the map and is not edited by hand |
@@ -17,6 +17,23 @@ After any change, run `npm run validate`, and `npm test` before a pull request.
 Bays are named by row letter and column number: `A01` is the first row, first column. The columns run in the
 direction of the zone's `angle`. A bay has four sides: `row-` faces row A, `row+` the last row, `col-` the
 first column and `col+` the last. Only outer sides have walls.
+
+## Changing the bays of a structure
+
+A grid can be corrected at any time without losing what was recorded:
+
+1. Change `zones` in the structure's file and raise its `modelRev` by one. Bays can have different sizes
+   (`"columns": [30, 25, 25]`), be left out (`omit`), and stand in several zones.
+2. Run `node tools/remap-bays.mjs <id> --check` to see what will happen, and without `--check` to do it. Add
+   `--moved` if the structure was also put in another place or turned.
+3. Commit both files together.
+
+The tool finds the old bays in git and gives each new one the history of the old bays it covers. A bay made of
+several is at a stage once more than half of it is, so splitting loses nothing and joining is careful. It lists
+the bays, floors and outer sides that got no history. `npm run validate` fails when bays changed without a new
+`modelRev`, because every bay would then quietly show the history of another.
+
+Progress goes by size, square metres or metres of wall, so a new grid does not change how far along a building is.
 
 ## Seeing what you change
 

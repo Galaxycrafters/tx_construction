@@ -23,12 +23,12 @@ test('one flight is enough', () => {
 
 // A small site of its own, so these do not depend on what the real files say.
 const flights = ['2026-01-01', '2026-01-08', '2026-01-15'];
-async function site(updates, { catalog = (c) => c, floors = [4] } = {}) {
+async function site(updates, { catalog = (c) => c, floors = [4], columns = { count: 2, size: 10 } } = {}) {
   const files = {
     'manifest.json': { structures: ['hall'] }, 'catalog.json': catalog(await readData('catalog.json')),
     'flights.json': { basis: 'observed', flights: flights.map((date) => ({ id: date, date })) },
     'site.geo.json': { layers: {} }, 'site.overrides.json': {},
-    'structures/hall.json': { id: 'hall', name: 'Hall', kind: 'building', modelRev: 1, zones: [{ id: 'main', center: [0, 0], angle: 0, columns: { count: 2, size: 10 }, rows: { count: 1, size: 10 }, floors, top: 8 }] },
+    'structures/hall.json': { id: 'hall', name: 'Hall', kind: 'building', modelRev: 1, zones: [{ id: 'main', center: [0, 0], angle: 0, columns, rows: { count: 1, size: 10 }, floors, top: 8 }] },
     'progress/hall.json': { structure: 'hall', modelRev: 1, basis: 'observed', flights: updates.map((u, i) => ({ flight: flights[i], updates: u })).filter((f) => f.updates.length) }
   };
   const data = await loadDataset(async (p) => files[p]);
@@ -72,4 +72,13 @@ test('a bay is only "not started" when nothing is there', async () => {
   const { data, hall } = await site([[up('foundation', 'poured', ['A01'])]]);
   assert.equal(describeBay(data, hall, 'A01', 0).now, 'On 1 Jan 2026: foundation poured.');
   assert.equal(describeBay(data, hall, 'A02', 0).now, 'On 1 Jan 2026: Not started.');
+});
+
+test('progress goes by size, so large bays count for more', async () => {
+  const { data, hall, stats } = await site([[up('foundation', 'poured', ['A01']), up('walls', 'clad', ['A01'], 'row-')]], { columns: [30, 10] });
+  const row = (name) => stats.rows(hall, 0).find((r) => r.name === name).percent;
+  assert.equal(row('Foundations poured'), '75%');
+  // 30 of the 100 metres around it
+  assert.equal(row('Walls closed'), '30%');
+  assert.equal(stats.done(hall, data.catalog.metric('foundations'), 0), 1);
 });
