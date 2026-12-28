@@ -12,7 +12,7 @@
     {
       "id": "foundation", "name": "Foundation", "per": "bay", "draw": "surface", "plan": "fill",
       "stages": [
-        { "id": "excavated", "now": "foundation excavated", "history": "Foundation excavated", "planLegend": "Excavated", "color": { "tesla": "#b39d77", "spacex": "#3d3426" } },
+        { "id": "excavated", "now": "foundation excavated", "history": "Foundation excavated", "style": "trench", "planLegend": "Excavated", "color": { "tesla": "#b39d77", "spacex": "#3d3426" } },
         { "id": "rebar", "now": "rebar placed", "history": "Rebar placed", "planLegend": "Rebar", "style": "mesh", "color": { "tesla": "#9c8d76", "spacex": "#57493a" } },
         { "id": "poured", "now": "foundation poured", "history": "Foundation poured", "style": "slab", "legend": "Slab", "color": { "tesla": "#c5cad1", "spacex": "#6d7682" } }
       ]
@@ -33,9 +33,9 @@
     {
       "id": "roof", "name": "Roof", "per": "bay", "draw": "roof", "plan": "fill",
       "stages": [
-        { "id": "deck", "now": "roof deck on", "history": "Roof deck on", "legend": "Roof deck", "color": { "tesla": "#aab4c0", "spacex": "#8d98a6" } },
-        { "id": "vapour-barrier", "now": "vapour barrier down", "history": "Vapour barrier down", "legend": "Vapour barrier", "color": { "tesla": "#3f86c9", "spacex": "#3f86c9" } },
-        { "id": "insulation", "now": "roof insulation laid", "history": "Roof insulation laid", "legend": "Insulation", "color": { "tesla": "#7f8791", "spacex": "#5d6570" } },
+        { "id": "deck", "now": "roof deck on", "history": "Roof deck on", "style": "ribs", "legend": "Roof deck", "color": { "tesla": "#aab4c0", "spacex": "#8d98a6" } },
+        { "id": "vapour-barrier", "now": "vapour barrier down", "history": "Vapour barrier down", "style": "sheets", "legend": "Vapour barrier", "color": { "tesla": "#3f86c9", "spacex": "#3f86c9" } },
+        { "id": "insulation", "now": "roof insulation laid", "history": "Roof insulation laid", "style": "boards", "legend": "Insulation", "color": { "tesla": "#7f8791", "spacex": "#5d6570" } },
         { "id": "membrane", "now": "roof membrane finished", "history": "Roof membrane finished", "style": "units", "legend": "Membrane", "color": { "tesla": "#fbfcfd", "spacex": "#eef1f5" } }
       ]
     },
@@ -44,7 +44,7 @@
       "stages": [
         { "id": "framing", "history": "Wall framing up, {side} side", "style": "framing", "color": { "tesla": "#3d4d63", "spacex": "#b4c2d4" } },
         { "id": "sheathing", "history": "Wall sheathed, {side} side", "legend": "Wall sheathing", "planLegend": "Wall closed", "color": { "tesla": "#e2c044", "spacex": "#d4b23c" } },
-        { "id": "weather-barrier", "history": "Weather barrier on, {side} side", "legend": "Weather barrier", "color": { "tesla": "#1f8f8c", "spacex": "#1f8f8c" } },
+        { "id": "weather-barrier", "history": "Weather barrier on, {side} side", "style": "wrap", "legend": "Weather barrier", "color": { "tesla": "#1f8f8c", "spacex": "#1f8f8c" } },
         { "id": "clad", "history": "Wall clad, {side} side", "style": "glazed", "color": { "tesla": "#eef1f4", "spacex": "#c9d0d9" } }
       ]
     }

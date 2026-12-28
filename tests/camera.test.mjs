@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { presetCamera, presetOf, project } from '../public/js/view/camera.js';
+import { between } from '../public/js/view/frame.js';
 
 const dataset = { structure: (id) => (id === 'hall' ? { center: [900, 780], camera: { bearing: 340.91, elevation: 28.65, distance: 1180 } } : null), site: { camera: { target: [10, 20], bearing: 0, elevation: 45, distance: 4200 } } };
 
@@ -23,4 +24,12 @@ test('the ground under a pixel is the point that is drawn there', () => {
   }
   const low = project({ tx: 0, ty: 0, az: 0, el: 0.16, dist: 500 }, 1000, 580);
   assert.equal(low.ground(500, 0), null);
+});
+
+test('points along a line are placed in perspective, also past its ends', () => {
+  const v = project({ tx: 0, ty: 0, az: 0.7, el: 0.4, dist: 200 }, 1000, 580), a = [-60, 10, 0], b = [80, -40, 30], p = v.point(...a), q = v.point(...b);
+  for (const t of [0, 0.25, 0.5, 1, 1.1]) {
+    const seen = between(p, q, t), real = v.point(...a.map((c, i) => c + (b[i] - c) * t));
+    seen.forEach((c, i) => assert.ok(Math.abs(c - real[i]) < 1e-6));
+  }
 });

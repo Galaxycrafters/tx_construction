@@ -24,7 +24,7 @@
           "type": "array",
           "items": {
             "type": "object", "required": ["id", "height", "outline"], "additionalProperties": false,
-            "properties": { "id": { "$ref": "#/$defs/id" }, "height": { "type": "number", "exclusiveMinimum": 0 }, "outline": { "$ref": "common.schema.json#/$defs/outline" } }
+            "properties": { "id": { "$ref": "#/$defs/id" }, "height": { "type": "number", "exclusiveMinimum": 0 }, "house": { "description": "Drawn with a pitched roof", "type": "boolean" }, "outline": { "$ref": "common.schema.json#/$defs/outline" } }
           }
         },
         "roads": { "$ref": "#/$defs/ways" },

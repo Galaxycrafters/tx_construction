@@ -33,7 +33,7 @@
     "buildings": {
       "description": "By id. For a building on the map: a correction. With a name of your own, a height and an outline: a building the map does not have",
       "type": "object",
-      "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "height": { "type": "number", "exclusiveMinimum": 0 }, "outline": { "$ref": "common.schema.json#/$defs/outline" }, "hide": { "type": "boolean" } } }
+      "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "height": { "type": "number", "exclusiveMinimum": 0 }, "outline": { "$ref": "common.schema.json#/$defs/outline" }, "house": { "type": "boolean" }, "hide": { "type": "boolean" } } }
     },
     "parking": {
       "description": "Corrections to car parks on the map, by id: the direction of the rows of cars, in degrees",

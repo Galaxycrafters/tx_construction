@@ -19,8 +19,8 @@ export function openWorkbench(view, onChange) {
   view.draw();
 
   return {
-    layers: () => view.layers.map((l) => ({ id: l.id, name: l.name, on: !view.hidden.has(l.id) })),
-    show(id, on) { if (on) view.hidden.delete(id); else view.hidden.add(id); view.draw(); },
+    layers: () => [...view.layers.map((l) => ({ id: l.id, name: l.name, on: !view.hidden.has(l.id) })), { id: 'detail', name: 'Fine detail', on: view.detail }],
+    show(id, on) { if (id === 'detail') view.detail = on; else if (on) view.hidden.delete(id); else view.hidden.add(id); view.draw(); },
     /** The camera as a structure file or site.overrides.json writes it down. */
     camera: () => presetOf(view.camera, view.size().aspect),
     /** The point on the ground under the pointer, in site coordinates, or null. */
