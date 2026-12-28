@@ -1,0 +1,16 @@
+/* The two looks. Every colour, font and corner on the pages comes from here.
+   The model's own colours are in js/view/palettes.js and data/catalog.json. */
+:root {
+  --bg: #ffffff; --panel: #f4f4f4; --card: #ffffff; --ink: #171a20; --muted: #5c5e62; --line: #d0d1d2;
+  --btn: #171a20; --btn-ink: #ffffff; --hi: #d6342c; --soft: #fbe9e7; --soft-ink: #7a1a14; --track: #e2e3e3;
+  --head: 'Inter', system-ui, sans-serif; --body: 'Inter', system-ui, sans-serif;
+  --caps: none; --spacing: 0; --weight: 500; --round: 4px;
+  color-scheme: light;
+}
+:root[data-look='spacex'] {
+  --bg: #000000; --panel: #0b0d10; --card: #0f1216; --ink: #f0f0fa; --muted: #a3a7b3; --line: #2a2e37;
+  --btn: #f0f0fa; --btn-ink: #000000; --hi: #6ab8ff; --soft: #0f2236; --soft-ink: #bfe0ff; --track: #2a2e37;
+  --head: 'Barlow Condensed', system-ui, sans-serif; --body: 'Barlow', system-ui, sans-serif;
+  --caps: uppercase; --spacing: 0.07em; --weight: 600; --round: 0px;
+  color-scheme: dark;
+}
