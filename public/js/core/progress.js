@@ -6,7 +6,7 @@
 
 export function buildProgress(structure, log, flights) {
   const where = `Progress of "${structure.id}"`;
-  if (log.modelRev !== structure.modelRev) throw new Error(`${where} is recorded against model revision ${log.modelRev}, but the structure is at ${structure.modelRev}. Remap the log first`);
+  if (log.modelRev !== structure.modelRev) throw new Error(`${where} is recorded against model revision ${log.modelRev}, but the structure is at ${structure.modelRev}. Remap the log first: node tools/remap-bays.mjs ${structure.id}`);
   const bayCount = structure.bays.length, flightCount = flights.list.length;
   const table = structure.parts.map(() => new Uint8Array(bayCount * flightCount));
 

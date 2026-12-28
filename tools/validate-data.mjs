@@ -5,6 +5,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { loadDataset } from '../public/js/core/dataset.js';
 import { DATA, readData } from './lib.mjs';
+import { committed, sameGrid } from './revisions.mjs';
 
 const SCHEMAS = new URL('../schema/', import.meta.url);
 
@@ -50,8 +51,22 @@ export async function validateData(read = readData) {
   return problems;
 }
 
+/**
+ * A log belongs to the bays of one modelRev. Changing the bays without raising it would quietly give every bay the
+ * history of another one, so this compares each structure with the first committed file of the same revision.
+ */
+export async function validateRevisions(read = readData) {
+  const problems = [];
+  for (const id of (await read('manifest.json')).structures) {
+    const def = await read(`structures/${id}.json`), first = committed(id, def.modelRev).at(-1);
+    if (first && !sameGrid(first, def)) problems.push(`structures/${id}.json: the bays have changed, but modelRev is still ${def.modelRev}. Raise it, then run node tools/remap-bays.mjs ${id}`);
+  }
+  return problems;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const problems = await validateData();
+  const problems = [...await validateData()];
+  if (!problems.length || problems.every((p) => p.includes('Remap the log'))) problems.push(...await validateRevisions());
   for (const p of problems) console.error(p);
   if (problems.length) process.exit(1);
   console.log(`The data in ${DATA} is valid`);

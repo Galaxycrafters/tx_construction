@@ -13,6 +13,7 @@ This project was scaffolded by the Project Manager. It is configured to work wit
 - `schema/` — a schema per data file, and `schema/README.md` on how to change the site model
 - `tools/` — preview server and other development tools (Node, never shipped)
 - `tools/osm-extract.mjs` — rebuilds the surroundings in `site.geo.json` from OpenStreetMap (`npm run map`)
+- `tools/remap-bays.mjs` — carries a structure's history over to a new grid of bays
 - `tools/reference/site.js` — the design's own script; the tests compare the site's numbers with it. Do not edit
 - `tests/` — run with `npm test`; `npm run validate` checks only the data.
   `npm run test:pages` clicks through the pages in a browser, `npm run compare` draws the design's model next to ours and

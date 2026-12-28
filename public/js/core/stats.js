@@ -4,14 +4,15 @@
 export function buildStats(dataset) {
   const { flights, structures } = dataset, cache = new Map();
 
-  // per structure and metric: how many there are in total, and how many were done on each flight
+  // Per structure and metric: how many were done on each flight, and which share of the whole that is. The share
+  // goes by size, square metres or metres of wall, so it does not depend on how a building is divided into bays.
   const of = (s) => {
     if (!cache.has(s.id)) cache.set(s.id, count(s, flights.list.length));
     return cache.get(s.id);
   };
   const done = (s, m, k) => of(s).done.get(m.id)[k];
   const total = (s, m) => of(s).total.get(m.id);
-  const share = (s, m, k) => done(s, m, k) / total(s, m);
+  const share = (s, m, k) => of(s).share.get(m.id)[k];
   const gain = (s, m, k) => (k > 0 ? done(s, m, k) - done(s, m, k - 1) : 0);
   // a structure without floors has no floor decks to count
   const metricsOf = (s) => s.kind.metrics.filter((m) => total(s, m) > 0);
@@ -51,13 +52,15 @@ const movedText = (n) => (n ? `${n} ${n === 1 ? 'bay' : 'bays'} moved to the nex
 export const dateOf = (flights, k) => (k === 0 ? 'By ' : '') + flights.list[k].label;
 
 function count(s, flightCount) {
-  const metrics = [...new Set([...s.kind.metrics, ...s.kind.milestones, s.kind.headline])];
-  const parts = s.parts.map((part, p) => ({ part, p, bays: s.bays.filter((b) => part.in(b)).map((b) => b.index) }));
-  const out = { done: new Map(), total: new Map(), moved: new Uint32Array(flightCount) };
+  const metrics = [...new Set([...s.kind.metrics, ...s.kind.milestones, s.kind.headline])], flights = Array.from({ length: flightCount }, (_, k) => k);
+  const sizeOf = (part, bay) => (part.side === undefined ? bay.length * bay.width : part.part.startsWith('row') ? bay.length : bay.width);
+  const parts = s.parts.flatMap((part, p) => s.bays.filter((b) => part.in(b)).map((b) => ({ element: part.element.id, p, bay: b.index, size: sizeOf(part, b) })));
+  const out = { done: new Map(), total: new Map(), share: new Map(), moved: new Uint32Array(flightCount) }, sum = (list) => list.reduce((n, x) => n + x.size, 0);
   for (const m of metrics) {
-    const mine = parts.filter((x) => x.part.element.id === m.element);
-    out.total.set(m.id, mine.reduce((n, x) => n + x.bays.length, 0));
-    out.done.set(m.id, Array.from({ length: flightCount }, (_, k) => mine.reduce((n, x) => n + x.bays.filter((b) => s.progress.at(x.p, b, k) >= m.min).length, 0)));
+    const mine = parts.filter((x) => x.element === m.element), whole = sum(mine), reached = flights.map((k) => mine.filter((x) => s.progress.at(x.p, x.bay, k) >= m.min));
+    out.total.set(m.id, mine.length);
+    out.done.set(m.id, reached.map((list) => list.length));
+    out.share.set(m.id, reached.map((list) => (whole ? sum(list) / whole : 0)));
   }
   for (let k = 1; k < flightCount; k++) out.moved[k] = s.bays.filter((b) => s.progress.changed(b.index, k)).length;
   return out;

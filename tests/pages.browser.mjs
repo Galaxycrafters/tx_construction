@@ -3,6 +3,11 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
+import { buildFlights } from '../public/js/core/flights.js';
+import { buildCatalog } from '../public/js/model/catalog.js';
+import { buildStructure } from '../public/js/model/structure.js';
+import { readData } from '../tools/lib.mjs';
+import { remap } from '../tools/remap-bays.mjs';
 import { serve } from '../tools/serve.mjs';
 
 let server, browser;
@@ -188,7 +193,8 @@ it('a fifth structure and a new stage need nothing but data', async () => {
     await page.goto(server.url + 'building.html?id=annex&bay=N-A01');
     await heading(page, 'Annex, bay N-A01');
     assert.deepEqual(await page.locator('.facts dt').allTextContents(), ['7,750 m²', '12 bays', '1 floor and a roof']);
-    await page.locator('.progress', { hasText: 'Solar panels mounted' }).getByText('50%').waitFor();
+    // 6 of the 12 bays, and 4,000 of the 7,750 square metres
+    await page.locator('.progress', { hasText: 'Solar panels mounted' }).getByText('52%').waitFor();
     await page.locator('.bay').getByText('Solar panels mounted', { exact: true }).waitFor();
     await page.getByText('Bay N-A01. On 16 Dec 2026: foundation poured, steel frame complete, roof membrane finished, solar panels mounted.').waitFor();
     if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT, fullPage: true });
@@ -213,6 +219,31 @@ visit('the debug panel switches layers and reads out the camera', 'model.html?vi
   assert.match(await panel.locator('[data-pointer]').textContent(), /^Pointer: x \d+, y \d+30\.2\d+, -97\.6\d+$/);
   await address(page, '?view=chipfab&debug=');
   assert.match(await page.getByRole('link', { name: 'Open the full building page' }).getAttribute('href'), /&debug=$/);
+});
+
+// The same rule for a change: the factory gets another grid, with uneven bays, a wing and a corner missing.
+it('a structure with a new grid keeps its history on every page', async () => {
+  const [def, log, catalog, flights] = await Promise.all(['structures/optimus.json', 'progress/optimus.json', 'catalog.json', 'flights.json'].map(readData));
+  const built = buildStructure(def, buildCatalog(catalog)), [zone] = def.zones, at = built.zones[0].at;
+  const next = { ...def, modelRev: 2, zones: [
+    { ...zone, columns: [...Array(8).fill(50), ...Array(3).fill(25)], center: at(237.5, 150) },
+    { ...zone, id: 'south', prefix: 'S-', columns: { count: 18, size: 25 }, center: at(700, 150), omit: ['S-A17', 'S-A18', 'S-B17', 'S-B18'] }] };
+  const { log: moved } = remap(built, buildStructure(next, buildCatalog(catalog)), log, buildFlights(flights));
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' }), page = await context.newPage(), errors = [];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/structures/optimus.json', (r) => r.fulfill({ json: next }));
+  await page.route('**/progress/optimus.json', (r) => r.fulfill({ json: moved }));
+  try {
+    for (const path of ['index.html', 'model.html?view=optimus&bay=A01', 'flights.html', 'building.html?id=optimus&bay=A01']) { await page.goto(server.url + path); await page.waitForSelector('main:not(.message)'); }
+    assert.deepEqual(await page.locator('.facts dt').allTextContents(), ['275,000 m²', '344 bays', '3 floors and a roof']);
+    await page.locator('.bay dl').getByText('Roof membrane finished').waitFor();
+    // 51 % before; joined bays only count when more than half was done, so it can be a little less
+    const frame = parseInt(await page.locator('.progress', { hasText: 'Steel frame up' }).locator('.value').textContent(), 10);
+    assert.ok(frame >= 48 && frame <= 53, `steel frame at ${frame} %`);
+    if (process.env.SHOT2) await page.screenshot({ path: process.env.SHOT2, fullPage: true });
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
 });
 
 it('what is added by hand is drawn: roof units, a building, labels', async () => {

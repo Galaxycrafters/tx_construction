@@ -2,9 +2,17 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadReference } from '../tools/reference/load.mjs';
 import { readData } from '../tools/lib.mjs';
-import { validateData } from '../tools/validate-data.mjs';
+import { validateData, validateRevisions } from '../tools/validate-data.mjs';
 
 test('the data files are valid', async () => assert.deepEqual(await validateData(), []));
+
+test('no bays changed without a new modelRev', async () => {
+  assert.deepEqual(await validateRevisions(), []);
+  const changed = await validateRevisions(async (p) => { const d = await readData(p); if (p === 'structures/cortex.json') d.zones[0].columns = [30, 20, 25, 25]; return d; });
+  assert.match(changed.join('\n'), /cortex.json: the bays have changed, but modelRev is still 1/);
+  // where it stands and how high it is are not part of the grid
+  assert.deepEqual(await validateRevisions(async (p) => { const d = await readData(p); if (p === 'structures/cortex.json') { d.zones[0].center = [930, 990]; d.zones[0].top = 15; } return d; }), []);
+});
 
 // Runs the validator on the real data with one file changed.
 const withChange = (path, change) => validateData(async (p) => {
