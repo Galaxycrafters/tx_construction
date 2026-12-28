@@ -1,6 +1,7 @@
 // The 3D model as a part of a page. It is the only place that touches SiteView.
-import { html, useEffect, useLayoutEffect, useRef } from '../../vendor/htm-preact.js';
+import { html, useLayoutEffect, useRef } from '../../vendor/htm-preact.js';
 import { SiteView } from '../../view/site-view.js';
+import { Minus, Plus } from './icons.js';
 
 /**
  * `state` is what to show, as SiteView.draw takes it. `view` is 'site' or a structure's id; changing it flies
@@ -20,7 +21,7 @@ export function Model({ data, view = 'site', state, label, own, handle, onPick, 
     return () => { resize.disconnect(); v.detach(); };
   }, [data]);
   useLayoutEffect(() => { if (site.current.view !== view) site.current.flyTo(view); }, [view]);
-  useEffect(() => { site.current.draw(state); });
+  useLayoutEffect(() => { site.current.draw(state); });
 
   return html`
     <div class="model">
@@ -28,3 +29,9 @@ export function Model({ data, view = 'site', state, label, own, handle, onPick, 
       ${children}
     </div>`;
 }
+
+export const ZoomButtons = ({ site }) => html`
+  <div class="zoom">
+    <button type="button" class="btn icon" aria-label="Zoom in" onClick=${() => site.current.zoomBy(1 / 1.4)}><${Plus} /></button>
+    <button type="button" class="btn icon" aria-label="Zoom out" onClick=${() => site.current.zoomBy(1.4)}><${Minus} /></button>
+  </div>`;

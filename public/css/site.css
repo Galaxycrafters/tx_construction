@@ -75,11 +75,65 @@ canvas { display: block; }
 .home .about { gap: 14px; }
 .home .about p { max-width: 720px; }
 
+/* ---- parts of the model and structure pages ---- */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; padding: 16px 32px 32px; }
+.split > .wide { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.split > aside { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.split h2 { font-size: 19px; }
+.kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.panel-title { margin-top: 2px; font-size: 28px; line-height: 1.15; }
+.value { font-weight: 600; font-size: 19px; }
+.for-touch { display: none; }
+@media (pointer: coarse) { .for-touch { display: inline; } .for-mouse { display: none; } }
+.model .zoom { position: absolute; right: 14px; top: 68px; display: flex; flex-direction: column; gap: 6px; }
+.model .zoom .btn { background: var(--card); }
+.model .label { position: absolute; transform: translate(-50%, -100%); min-height: 32px; padding: 4px 12px; background: var(--card); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border: 1px solid #7d8998; }
+.legend i.outline { border-width: 2px; }
+.legend i.edge { width: 14px; height: 4px; border: none; }
+.legend i.changed { border: 2px solid var(--hi); }
+.timeline { padding: 16px 20px; gap: 10px; }
+.timeline .row { gap: 10px 16px; }
+.timeline .play { min-width: 96px; font-weight: 600; }
+.timeline .btn:disabled { opacity: 0.4; cursor: default; }
+.timeline .date { font-weight: 600; font-size: 24px; line-height: 1.1; }
+.timeline .check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+.timeline .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--hi); }
+.timeline input[type='range'] { width: 100%; height: 28px; margin: 0; accent-color: var(--ink); }
+.months { position: relative; height: 20px; font-size: 12px; color: var(--muted); }
+.months span { position: absolute; top: 0; padding-left: 4px; border-left: 1px solid var(--line); white-space: nowrap; }
+.progress { display: flex; flex-direction: column; gap: 4px; }
+.progress .row { flex-wrap: nowrap; }
+.progress .meter { flex-grow: 1; }
+.spark { flex: none; }
+.spark polyline { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+.spark circle { fill: var(--hi); }
+.pick { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; text-align: left; border: 1px solid var(--line); border-radius: var(--round); background: var(--panel); }
+.pick:hover { border-color: var(--ink); }
+.pick.change-row { flex-direction: row; align-items: flex-start; gap: 10px; padding: 8px 0; border: none; border-top: 1px solid var(--line); border-radius: 0; background: none; font-size: 14px; }
+.pick.change-row:hover .strong { text-decoration: underline; }
+.change-row .changed-mark { margin-top: 5px; }
+.hint { padding: 18px 20px; border: 1px dashed var(--line); border-radius: var(--round); font-size: 14px; color: var(--muted); }
+.bay { gap: 10px; font-size: 14px; }
+.bay .row { flex-wrap: nowrap; }
+.bay .still { display: flex; align-items: center; justify-content: center; height: 120px; padding: 0 16px; border-radius: var(--round); background: var(--panel); color: var(--muted); font-size: 13px; text-align: center; }
+.tall { padding: 10px 0; font-size: 14px; }
+.dated { margin: 0; }
+.dated > div { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.dated dt { flex: none; width: 104px; color: var(--muted); }
+.dated dd { margin: 0; }
+
 @media (max-width: 640px) {
   .top, .bottom { padding-left: 16px; padding-right: 16px; }
   .top { column-gap: 14px; }
+  .split { padding: 16px 16px 24px; }
   .home { padding: 0 16px 40px; }
   .home .hero { padding-top: 36px; }
   .home h2 { font-size: 28px; }
-  .model { height: min(var(--model-height, 560px), 62vh); }
+  .model { height: min(var(--model-height, 560px), 52vh); }
+  .model .label { display: none; } /* they would cover each other; the same names are buttons above the model */
+  .months { font-size: 11px; }
 }

@@ -8,10 +8,11 @@
   },
   "scripts": {
     "serve": "node tools/serve.mjs",
-    "test": "node --test",
+    "test": "node --test 'tests/*.test.mjs'",
     "validate": "node tools/validate-data.mjs",
     "compare": "node tools/compare-view.mjs",
-    "shots": "node tools/shots.mjs"
+    "shots": "node tools/shots.mjs",
+    "test:pages": "node --test tests/pages.browser.mjs"
   },
   "devDependencies": {
     "ajv": "8.21.0",

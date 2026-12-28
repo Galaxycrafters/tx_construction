@@ -19,7 +19,7 @@ await mkdir('shots', { recursive: true });
 const server = await serve(), browser = await chromium.launch(), problems = [];
 async function worker() {
   for (let t; (t = todo.shift());) {
-    const context = await browser.newContext({ viewport: sizes[t.size], hasTouch: t.size === 'phone', reducedMotion: 'reduce' }), page = await context.newPage();
+    const context = await browser.newContext({ viewport: sizes[t.size], hasTouch: t.size === 'phone', isMobile: t.size === 'phone', reducedMotion: 'reduce' }), page = await context.newPage();
     const name = `${t.name}-${t.look}-${t.size}`, say = (text) => problems.push(`${name}: ${text}`);
     page.on('console', (m) => { if (m.type() === 'error') say(m.text()); });
     page.on('pageerror', (e) => say(e.message));

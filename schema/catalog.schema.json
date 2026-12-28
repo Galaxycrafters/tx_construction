@@ -30,7 +30,7 @@
         "now": { "description": "Its words in a sentence about the bay's current state", "type": "string" },
         "history": { "description": "Its line in a bay's history. Can use {part}, {total} and {side}. Left out: no line", "type": "string" },
         "legend": { "description": "Its name in the model's legend. Left out: not in the legend", "type": "string" },
-        "planLegend": { "description": "Its name in the bay plan's legend, where that differs", "type": "string" },
+        "planLegend": { "description": "Its name in the bay plan's legend. Left out: the same as in the model's legend, if it has one", "type": "string" },
         "swatch": { "enum": ["fill", "outline"] },
         "style": { "description": "A variant the element's drawer knows", "type": "string" },
         "active": { "description": "Work is going on right there: the model shows a crane", "type": "boolean" },
