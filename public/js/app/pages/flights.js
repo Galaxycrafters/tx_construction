@@ -12,9 +12,9 @@ function Flights({ data, stats }) {
     <main class="flights">
       <div class="intro">
         <h1>Flights</h1>
-        <p class="muted lead">${!flights.real ? 'Every flight in the record, with what changed on it. The dates are illustrative until Joe\'s real flights are connected.'
-          : html`Joe Tegtmeyer's flights over the site since ${flights.list[0].label}${data.illustrative ? ', with his video of each' : ', with what the model picked up from them'}. Each row links to the video and to the model on that date.`}</p>
-        ${flights.real && data.illustrative && html`<p class="note">The flights and videos are real. What changed in the model is not: it is made up until the footage is read, and can differ a lot from what a video shows.</p>`}
+        <p class="muted lead">${!flights.real ? 'Every flight in the record, with what changed on it. The dates are illustrative until the real flights are in.'
+          : html`Joe Tegtmeyer's flights over the site since ${flights.list[0].label}${data.illustrative ? ', with his video of each' : ', with what his videos show of the tracked structures'}. Each row links to the video and to the model on that date.`}</p>
+        ${flights.real && data.illustrative && html`<p class="note">The flights and videos are real. What changed in the model is not: it is made up until someone has noted what a video shows, and can differ a lot from what a video shows.</p>`}
       </div>
       <${Activity} data=${data} stats=${stats} />
       <div class="card table-card">

@@ -5,9 +5,11 @@
 A website that shows how Giga Texas is being built, bay by bay. Every tracked structure is a 3D model
 on a grid of bays. Pick a building, a bay and a flight, and see what stood there on that date.
 
-The record is meant to come from Joe Tegtmeyer's flyover videos: stills from a flight are matched to
-the model, an AI reads what is built in each bay, and Joe reviews the changes before they are published.
-That part is planned, not built, and it needs Joe's agreement first.
+The record comes from what Joe Tegtmeyer's public flyover videos show. Someone watches a flight and notes what
+stands in each bay. The site links to his videos and shows none of his images.
+
+Joe Tegtmeyer is not involved in the site, and the site must not suggest that he is. If he agrees to it, stills from
+his videos could be matched to the model and read by an AI (see `pipeline/`). Until then nothing is downloaded or copied.
 
 **Today the progress data is illustrative.** The site layout is real (OpenStreetMap), and so are the flights and
 videos (Joe's YouTube channel). The progress is made up to show how the site works, and can differ a lot from what
@@ -53,8 +55,8 @@ keep that cheap. A change that breaks one needs a good reason, written in its pu
 
 ## Must always be on the site
 
-- "An independent project. Not affiliated with or endorsed by Tesla or SpaceX."
-- "Footage and narration by Joe Tegtmeyer."
+- "An independent project. Not affiliated with or endorsed by Tesla, SpaceX or Joe Tegtmeyer, whose public videos it
+  links to."
 - "Map data © OpenStreetMap contributors", linked to <https://www.openstreetmap.org/copyright>.
 - A clear label wherever the progress shown is illustrative.
 

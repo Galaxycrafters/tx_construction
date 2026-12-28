@@ -341,4 +341,15 @@ visit('a hundred flights fit on a phone', 'flights.html', async (page) => {
   assert.equal(bars.length, 110);
   assert.ok(Math.min(...bars) > 1.5, `a bar is ${Math.min(...bars)} px wide`);
 }, { viewport: { width: 390, height: 844 } });
+
+visit('no images of the videos, and no claim that Joe takes part', 'building.html?id=optimus&bay=A01', async (page) => {
+  for (const path of ['building.html?id=optimus&bay=A01', 'model.html?view=chipfab&bay=A01', 'index.html', 'flights.html']) {
+    await page.goto(server.url + path);
+    await page.waitForSelector('main:not(.message)');
+    assert.equal(await page.locator('img, iframe, video').count(), 0, path);
+    const text = await page.locator('body').innerText();
+    assert.doesNotMatch(text, /Joe (checks|reviews)|narration by|\bstills?\b/i, path);
+    assert.match(text, /not affiliated with or endorsed by Tesla, SpaceX or Joe Tegtmeyer/i, path);
+  }
+}, { today: true });
 });

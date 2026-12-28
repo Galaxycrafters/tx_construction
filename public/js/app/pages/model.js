@@ -42,7 +42,7 @@ function SiteModel({ data, stats, look }) {
         ${structure && (bay ? html`<${BayCard} data=${data} structure=${structure} bay=${bay} flight=${flight} onClose=${() => change({ bay: null })} />`
           : html`<div class="hint">Select a bay in the model to see its history.</div>`)}
         ${structure && html`<a class="tall" href=${urlFor(data, 'building.html', { id: view, flight, bay })}>Open the full ${structure.kind.name.toLowerCase()} page</a>`}
-        ${data.illustrative && html`<div class="note">The site layout is real, from OpenStreetMap${data.flights.real && ', and so are the flights'}. The progress shown is illustrative, not read from footage${data.estimated.map((s) => `, and ${s.name} is placed by estimate`).join('')}.</div>`}
+        ${data.illustrative && html`<div class="note">The site layout is real, from OpenStreetMap${data.flights.real && ', and so are the flights'}. The progress shown is illustrative${data.estimated.map((s) => `, and ${s.name} is placed by estimate`).join('')}.</div>`}
       </aside>
     </main>`;
 }
