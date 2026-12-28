@@ -31,6 +31,12 @@ test('buildings: size, height, nesting and our own structures', () => {
   assert.equal(mapDate, '2026-12-28');
 });
 
+test('homes are marked, by their kind or by the survey that measured them', () => {
+  const kinds = [[{ building: 'house' }, true], [{ building: 'yes', height: '5.1' }, true], [{ building: 'yes' }, false], [{ building: 'yes', height: '5.1', name: 'Office' }, false], [{ building: 'yes', height: '12' }, false], [{ building: 'industrial', height: '5' }, false]];
+  const ways = kinds.map(([tags], i) => way(tags, ...box(i * 50, 0, 18, 16))), { buildings } = run(ways).layers;
+  kinds.forEach(([tags, house], i) => assert.equal(!!buildings.find((b) => b.id === 'w' + ways[i].id).house, house, JSON.stringify(tags)));
+});
+
 test('roads: width, shortest, loops, and pieces where one leaves the site', () => {
   const short = way({ highway: 'service' }, [0, 0], [100, 0]), long = way({ highway: 'service' }, [0, 0], [200, 0]), street = way({ highway: 'residential' }, [0, 0], [900, 0]);
   const loop = way({ highway: 'service' }, ...box(0, 0, 80, 60)), out = way({ highway: 'motorway' }, [3000, 0], [3100, 0], [3500, 0], [3100, 500], [3000, 500]);

@@ -5,7 +5,7 @@ const MOST = 4, APART = 120, REACH = 62;
 export const cranes = (dataset) => ({
   id: 'cranes', name: 'Cranes',
   draw(f) {
-    for (const s of dataset.structures) for (const c of placesOf(s, f.flight)) f.stand(c.base[0], c.base[1], 20, () => crane(f, c, s.height + 9));
+    for (const s of dataset.structures) for (const c of placesOf(s, f.flight)) f.stand(...c.base, () => crane(f, c, s.height + 9));
   }
 });
 

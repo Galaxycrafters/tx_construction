@@ -1,7 +1,7 @@
 // Draws the design's own model and ours at the same size and says how much of the picture differs.
 // The design's renderer gets our surroundings, so this compares how things are drawn, not the state of the map.
 //   node tools/compare-view.mjs [folder for the pictures]
-// Cranes are left out: the design places them by its made-up schedule, we place them by the progress log.
+// It is without our fine detail, which the design does not have. Cranes are left out: the design places them by its made-up schedule, we place them by the progress log.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { buildSite } from '../public/js/model/site.js';
@@ -40,7 +40,7 @@ async function worker() {
       document.body.replaceChildren();
       const a = canvas(), b = canvas();
       const model = new T.Model(view); model.attach(a, {});
-      const ours = new SiteView(data, view); ours.hidden.add('cranes'); ours.attach(b);
+      const ours = new SiteView(data, view); ours.hidden.add('cranes'); ours.detail = false; ours.attach(b);
       model.draw({ k, bay: null, changes: true, look });
       ours.draw({ flight: k, bay: null, changes: true, look });
       const px = (el) => el.getContext('2d').getImageData(0, 0, el.width, el.height).data, p = px(a), q = px(b);

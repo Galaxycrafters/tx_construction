@@ -5,8 +5,17 @@
 const SHADOW = [0.55, 0.42];             // metres of shadow per metre of height
 export const SUN = [-0.795, -0.607];     // the direction the light comes from, along the ground
 
+/**
+ * The point a share t of the way from p to q, as seen in perspective: halfway along a wall is not halfway on screen.
+ * Below 0 and above 1 it goes on past the ends. Points are [x, y, distance].
+ */
+export function between(p, q, t) {
+  const d = p[2] + (q[2] - p[2]) * t;
+  return [(p[0] * p[2] * (1 - t) + q[0] * q[2] * t) / d, (p[1] * p[2] * (1 - t) + q[1] * q[2] * t) / d, d];
+}
+
 export function buildFrame(ctx, shade, view, state) {
-  const { point, seen, eye } = view, items = [];
+  const { point, eye } = view, items = [];
 
   const fill = (c, pts, color, stroke, width = 1) => {
     if (!pts || pts.includes(null)) return;
@@ -29,13 +38,27 @@ export function buildFrame(ctx, shade, view, state) {
     edge: (alpha) => `rgba(${state.pal.line},${alpha})`,
     /** Pixels per metre at a distance. */
     scale: (distance) => view.F / distance,
+    /** Whether any of this can be on screen, give or take a margin in pixels. */
+    visible(pts, margin = 0) {
+      const { W, H } = view, out = (test) => pts.every((p) => !p || test(p));
+      return !(out((p) => p[0] < -margin) || out((p) => p[0] > W + margin) || out((p) => p[1] < -margin) || out((p) => p[1] > H + margin));
+    },
+    /**
+     * How much of the fine drawing to show at so many pixels per metre: none from afar, all of it from close by,
+     * and fading in between, so that nothing jumps while zooming.
+     */
+    fine: (px, from = 1, to = 2) => (state.detail ? Math.max(0, Math.min(1, (px - from) / (to - from))) : 0),
+    /** Runs a drawing at some strength. */
+    faded(alpha, draw) { if (alpha <= 0) return; const was = ctx.globalAlpha; ctx.globalAlpha = was * alpha; draw(); ctx.globalAlpha = was; },
     faces: (normal, x, y) => normal[0] * (eye[0] - x) + normal[1] * (eye[1] - y) > 0,
-    stand: (x, y, z, draw) => items.push({ d: seen(x, y, z)[2], draw }),
+    // Sorted by how far it stands from the camera, not by how deep it is in the picture: only that puts bays that
+    // stand side by side in the right order, so that one does not show through the roof of the next.
+    stand: (x, y, draw) => items.push({ d: Math.hypot(x - eye[0], y - eye[1]), draw }),
     /** An upright box: its corners on the ground, from height z0 to z1. */
-    box(corners, z0, z1, color, top = color, stroke = 'rgba(0,0,0,0.3)') {
+    box(corners, z0, z1, color, top = color, stroke = 'rgba(0,0,0,0.3)', dark = null) {
       const lo = corners.map((p) => point(p[0], p[1], z0)), hi = corners.map((p) => point(p[0], p[1], z1));
       if (lo.includes(null) || hi.includes(null)) return;
-      lo.forEach((p, i) => { const j = (i + 1) % lo.length; fill(ctx, [p, lo[j], hi[j], hi[i]], color); });
+      lo.forEach((p, i) => { const j = (i + 1) % lo.length; fill(ctx, [p, lo[j], hi[j], hi[i]], dark && i % 2 ? dark : color); });
       fill(ctx, hi, top, stroke, 0.5);
     },
     /** The shadow of something `height` tall on this footprint: the footprint, swept away from the sun. */

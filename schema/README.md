@@ -41,6 +41,15 @@ Add `debug` to the address of a page with a model, such as `model.html?view=opti
 switch layers off and on, and show bay names, a grid in site coordinates and the ids of the map buildings. It
 gives the camera as text to paste into a structure file, and the coordinates under the pointer.
 
+## How the model is drawn
+
+- `public/js/view/layers/` has one file per kind of thing. `elements.js` draws what the catalog lists: an element
+  names its drawer in `draw`, and a stage picks a variant with `style`. Without either it is a plain coloured top.
+- `fine.js` adds what shows from close by: joists, seams, panels, the thickness of steel and decks. It fades in
+  while zooming, so the view from afar stays as designed. The debug panel has a switch for it.
+- Fine detail, cranes and the finish of the surrounding buildings are how such things usually look. They do not come
+  from footage. Only the stages do.
+
 ## Where the site is on earth
 
 `origin` in `site.geo.json` is the latitude and longitude of x = 0, y = 0. It was found by matching 590 building

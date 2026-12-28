@@ -7,12 +7,16 @@
 //   face(b, stage, part)    draws on the outer sides, after everything inside
 //   level(zone, stage, part)  the level its top is at, or null if it does not matter for the bay's top
 //   casts                   throws a shadow
-// `b` is one bay in one frame: { f, bay, zone, ring(level), corners, px, thin }. ring() gives the bay's four
-// corners on screen at a level; corners[i][level] is one of them; px is pixels per metre; thin a line width.
+// `b` is one bay in one frame: { f, bay, zone, ring(level), corners, px, thin, fine, covered, hidden }. ring() gives the
+// bay's four corners on screen at a level; corners[i][level] is one of them; px is pixels per metre; thin a line
+// width. fine runs from 0 to 1: how much of the detail in fine.js to add. covered has the levels that carry a deck
+// or a roof, and hidden says for each corner whether roofs hide the column there.
 import { SUN } from '../frame.js';
+import * as fine from './fine.js';
 
 const colorOf = (b, stage) => stage.color[b.f.look];
-const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+// null when either point is behind the camera, and then nothing is drawn there
+const mix = (p, q, t) => p && q && [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
 
 const surface = {
   flat(b, stage) {
@@ -23,15 +27,21 @@ const surface = {
       f.segment(mix(p, q, 0.5), mix(s, r, 0.5), f.edge(0.4), 0.7);
       f.segment(mix(p, s, 0.5), mix(q, r, 0.5), f.edge(0.4), 0.7);
     }
+    if (b.fine) ({ trench: fine.trenches, mesh: fine.rebar, slab: fine.slab })[stage.style]?.(b);
   },
   level: (zone, stage) => (stage.style === 'slab' ? zone.slab : 0)
 };
 
 const frame = {
   stand(b, stage) {
-    const { f, zone } = b, steel = colorOf(b, stage);
-    b.corners.forEach((c) => f.segment(c[zone.slab], c[zone.top], steel, b.thin));
-    if (stage.style === 'complete') for (let l = zone.slab + 1; l <= zone.top; l++) f.fill(b.ring(l), null, steel, b.thin * 0.85);
+    const { f, zone } = b, steel = colorOf(b, stage), column = Math.max(b.thin, b.fine * fine.steelWidth(b, 0.7)), beam = Math.max(b.thin * 0.85, b.fine * fine.steelWidth(b, 0.5));
+    f.ctx.lineCap = b.fine ? 'butt' : 'round';
+    b.corners.forEach((c, i) => f.faded(b.hidden[i] ? 1 - b.fine : 1, () => f.segment(c[zone.slab], c[zone.top], steel, column)));
+    f.ctx.lineCap = 'round';
+    if (stage.style !== 'complete') return;
+    // from close by, a roof hides the beams under it instead of being crossed by them
+    for (let l = zone.slab + 1; l <= zone.top; l++) f.faded(b.covered.has(l) ? 1 - b.fine : 1, () => f.fill(b.ring(l), null, steel, beam));
+    if (b.fine) fine.joists(b, steel);
   },
   // bracing on some of the outer sides
   face(b, stage) {
@@ -47,7 +57,11 @@ const frame = {
 };
 
 const deck = {
-  stand: (b, stage, part) => b.f.fill(b.ring(b.zone.slab + part.floor), colorOf(b, stage), stage.edge[b.f.look], 0.6),
+  stand(b, stage, part) {
+    const level = b.zone.slab + part.floor;
+    b.f.fill(b.ring(level), colorOf(b, stage), stage.edge[b.f.look], 0.6);
+    if (b.fine) fine.deckEdge(b, level, stage.edge[b.f.look]);
+  },
   level: (zone, stage, part) => zone.slab + part.floor,
   casts: true
 };
@@ -56,9 +70,11 @@ const roof = {
   stand(b, stage) {
     const { f, bay, zone, px } = b;
     f.fill(b.ring(zone.top), colorOf(b, stage), f.edge(0.26), 0.7);
+    if (b.fine) fine.roofSurface(b, stage);
     if (stage.style !== 'units' || (bay.col * 7 + bay.row * 13) % 9 || px <= 1.2) return;
     const u = [0.32, 0.68].map((t) => bay.u + t * bay.length), v = [0.36, 0.6].map((t) => bay.v + t * bay.width), h = zone.levels[zone.top];
     f.box([zone.at(u[0], v[0]), zone.at(u[1], v[0]), zone.at(u[1], v[1]), zone.at(u[0], v[1])], h, h + 2.6, f.pal.unit[0], f.pal.unit[1], f.edge(0.3));
+    if (b.fine) fine.fans(b, (s, t) => { const [x, y] = zone.at(u[0] + s * (u[1] - u[0]), v[0] + t * (v[1] - v[0])); return f.point(x, y, h + 2.6); });
   },
   level: (zone) => zone.top,
   casts: true
@@ -69,16 +85,20 @@ const wall = {
     const { f, bay, zone } = b, side = bay.sides[part.side];
     if (!f.faces(side.normal, ...bay.center)) return;
     const p = b.corners[side.from], q = b.corners[side.to], face = [p[zone.slab], q[zone.slab], q[zone.top], p[zone.top]];
-    const across = (t) => [mix(face[0], face[3], t), mix(face[1], face[2], t)];
+    const width = side.id.startsWith('row') ? bay.length : bay.width, across = (t) => [mix(face[0], face[3], t), mix(face[1], face[2], t)];
     if (stage.style === 'framing') {
       f.fill(face, null, colorOf(b, stage), b.thin);
       [0.33, 0.66].forEach((t) => f.segment(...across(t), colorOf(b, stage), b.thin * 0.8));
+      if (b.fine) fine.wallFace(b, stage, face, width);
       return;
     }
-    f.ctx.globalAlpha = 0.8 + 0.2 * Math.max(0, side.normal[0] * SUN[0] + side.normal[1] * SUN[1]);
-    f.fill(face, colorOf(b, stage), f.edge(0.32), 0.6);
-    f.ctx.globalAlpha = 1;
-    if (stage.style === 'glazed' && b.px > 1) f.fill([...across(0.62), ...across(0.74).reverse()], f.pal.glass);
+    const lit = 0.8 + 0.2 * Math.max(0, side.normal[0] * SUN[0] + side.normal[1] * SUN[1]);
+    f.faded(lit, () => f.fill(face, colorOf(b, stage), f.edge(0.32), 0.6));
+    if (b.fine) fine.wallFace(b, stage, face, width, lit);
+    if (stage.style !== 'glazed' || b.px <= 1) return;
+    const band = [...across(0.62), ...across(0.74).reverse()];
+    f.fill(band, f.pal.glass);
+    if (b.fine) fine.mullions(b, band, width);
   },
   level: () => null
 };

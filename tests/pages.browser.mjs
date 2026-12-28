@@ -263,6 +263,38 @@ it('what is added by hand is drawn: roof units, a building, labels', async () =>
   } finally { await context.close(); }
 });
 
+visit('fine detail shows from close by and changes nothing from afar', 'model.html?debug', async (page) => {
+  const detail = page.locator('.debug').getByLabel('Fine detail'), both = async () => { const on = await picture(page); await detail.uncheck(); const off = await picture(page); await detail.check(); return [on, off]; };
+  const [far, plainFar] = await both();
+  assert.equal(far, plainFar);
+  await page.locator('.views').getByRole('button', { name: 'Chip fab' }).click();
+  await heading(page, 'Chip fab');
+  await page.getByRole('button', { name: 'Zoom in' }).click(); await page.getByRole('button', { name: 'Zoom in' }).click();
+  await page.waitForTimeout(80);
+  const [near, plainNear] = await both();
+  assert.notEqual(near, plainNear);
+});
+
+visit('the model can be drawn from anywhere', 'model.html', async (page) => {
+  // close to and around every structure, low and high, on flights with every stage: nothing may break when part of a
+  // building is behind the camera
+  const drawn = await page.evaluate(async () => {
+    const base = '/tx_construction/js/', { loadFromSite } = await import(base + 'core/dataset.js'), { SiteView } = await import(base + 'view/site-view.js');
+    const data = await loadFromSite(), canvas = document.createElement('canvas');
+    canvas.style.cssText = 'width:480px;height:270px'; document.body.append(canvas);
+    const view = new SiteView(data); view.attach(canvas);
+    let n = 0;
+    for (const s of data.structures) for (const end of [s.bays[0], s.bays.at(-1)]) for (const az of [0, 1.6, 3.2, 4.8]) for (const el of [0.16, 0.5, 1.5]) {
+      Object.assign(view.camera, { tx: end.center[0], ty: end.center[1], az, el, dist: 140 });
+      view.draw({ flight: [9, 22, 37][n % 3], look: n % 2 ? 'tesla' : 'spacex', changes: true, bay: { structure: s.id, id: end.id } });
+      view.pick(240, 135);
+      n++;
+    }
+    return n;
+  });
+  assert.equal(drawn, 96);
+});
+
 visit('without ?debug the tools are not loaded', 'model.html', async (page) => {
   await page.waitForLoadState('networkidle');
   assert.deepEqual(await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /debug|workbench/.test(n))), []);

@@ -24,6 +24,8 @@ export class SiteView {
     this.view = view;
     this.layers = layers.map((make) => make(dataset));
     this.hidden = new Set();
+    /** The finer drawing from close by. Without it the model is drawn exactly as in the design. */
+    this.detail = true;
     this.state = { flight: dataset.flights.last, bay: null, changes: true, look: 'tesla' };
   }
 
@@ -119,7 +121,7 @@ export class SiteView {
     sky.addColorStop(0, pal.sky[0]); sky.addColorStop(1, pal.sky[1]);
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
-    const frame = buildFrame(ctx, shade, project(this.camera, W, H), { ...state, pal, camera: this.camera });
+    const frame = buildFrame(ctx, shade, project(this.camera, W, H), { ...state, pal, camera: this.camera, detail: this.detail });
     const shown = this.layers.filter((l) => !this.hidden.has(l.id));
     for (const l of shown) if (l.draw) l.draw(frame);
     frame.finish();

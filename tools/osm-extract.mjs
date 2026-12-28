@@ -22,7 +22,7 @@ const ROADS = { motorway: 16, trunk: 16, primary: 13, secondary: 11, tertiary: 9
 const SHORTEST = { service: 150 };
 const RIVERS = { 'Colorado River': 95 }, STREAM = 12;
 const LAYERS = {
-  buildings: { is: (t) => t.building && t.building !== 'no', window: NEAR, min: 250, simplify: 1.5, extra: (t, p) => ({ height: heightOf(t, area(p)) }) },
+  buildings: { is: (t) => t.building && t.building !== 'no', window: NEAR, min: 250, simplify: 1.5, extra: (t, p) => ({ height: heightOf(t, area(p)), ...(isHouse(t, area(p)) && { house: true }) }) },
   roads: { line: true, is: (t) => t.highway in ROADS && !t.tunnel, window: SITE, min: (t) => SHORTEST[t.highway] ?? 0, simplify: (t) => (t.highway === 'service' ? 4 : 3), extra: (t) => ({ width: ROADS[t.highway] }) },
   rivers: { line: true, is: (t) => t.waterway === 'river' && !t.tunnel, window: FAR, min: 0, simplify: 6, extra: (t) => ({ width: RIVERS[t.name] ?? STREAM }) },
   water: { is: (t) => t.natural === 'water', window: WATER, min: 3000, simplify: 5 },
@@ -63,6 +63,10 @@ function heightOf(tags, size) {
   if (levels > 0) return Math.round(levels * 3.5 + 1);
   return size < 1000 ? 5 : size < 5000 ? 9 : size < 20000 ? 12 : 16;
 }
+
+const HOUSES = ['house', 'detached', 'residential', 'semidetached_house', 'terrace', 'bungalow'];
+/** The city's own survey put most homes on the map as just "yes", with a measured height. */
+const isHouse = (t, size) => HOUSES.includes(t.building) || (t.building === 'yes' && !t.name && size < 450 && parseFloat(t.height) < 9);
 
 // ---- the extract ----
 /** `taken`: outlines where our own structures stand, so the map's version of them stays out. */
