@@ -8,8 +8,7 @@ export function BayCard({ data, structure, bay, flight, onClose }) {
       <div class="row"><h2 class="grow">${d.title}</h2><button type="button" class="link" onClick=${onClose}>Close</button></div>
       <p>${d.now}</p>
       ${data.flights.real && structure.progress.basis === 'illustrative' && html`<p class="small muted">Made up, not seen in Joe's video.</p>`}
-      <div class="still">A still of this bay from Joe's video goes here once the footage is read</div>
       ${d.events.length > 0 && html`<dl class="dated">${d.events.map((e) => html`<div><dt>${e.date}</dt><dd>${e.text}</dd></div>`)}</dl>`}
-      <a class="tall" href=${video || data.flights.channel}>${video ? 'Watch this flight on Joe\'s channel' : 'Open Joe\'s channel'}</a>
+      <a class="tall" href=${video || data.flights.channel}>${video ? 'Watch this flight on Joe Tegtmeyer\'s channel' : 'Open Joe Tegtmeyer\'s channel'}</a>
     </section>`;
 }

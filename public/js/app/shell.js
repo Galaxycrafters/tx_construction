@@ -58,4 +58,4 @@ function Structures({ current, list }) {
 }
 
 const Footer = () => html`
-  <footer class="bottom">An independent project. Not affiliated with or endorsed by Tesla or SpaceX. Footage and narration by Joe Tegtmeyer. <a href="https://www.openstreetmap.org/copyright">Map data © OpenStreetMap contributors</a>.</footer>`;
+  <footer class="bottom">An independent project. Not affiliated with or endorsed by Tesla, SpaceX or Joe Tegtmeyer, whose public videos it links to. <a href="https://www.openstreetmap.org/copyright">Map data © OpenStreetMap contributors</a>.</footer>`;
