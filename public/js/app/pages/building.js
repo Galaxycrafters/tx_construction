@@ -57,7 +57,7 @@ function Structure({ data, stats, look, structure }) {
 
       <div class="pair">
         <${Dated} title="Milestones" rows=${stats.milestones(structure).map((m) => [m.date, m.text])} />
-        <${Dated} title="Recent flights" rows=${recentFlights(stats, flights, structure, flight)}><a class="tall" href="flights.html">See every flight</a><//>
+        <${Dated} title="Recent flights" rows=${recentFlights(stats, flights, structure, flight)} note=${flights.real && structure.progress.basis === 'illustrative' && 'The flights are real. What changed on them is made up.'}><a class="tall" href="flights.html">See every flight</a><//>
       </div>
     </main>`;
 }
@@ -74,13 +74,14 @@ function factsOf({ zones, bays, floors, placement, height, kind }) {
 
 function recentFlights(stats, flights, structure, flight) {
   const rows = [];
-  for (let k = flight; k >= 0 && rows.length < RECENT; k--) rows.push([flights.list[k].label, k ? stats.changeText(structure, k) || 'No change picked up' : 'The first flight']);
+  for (let k = flight; k >= 0 && rows.length < RECENT; k--) rows.push([flights.list[k].label, k ? stats.changeText(structure, k) || 'No change picked up' : 'The first flight in this record']);
   return rows;
 }
 
-const Dated = ({ title, rows, children }) => html`
+const Dated = ({ title, rows, note, children }) => html`
   <section class="card dated-card">
     <h2>${title}</h2>
+    ${note && html`<p class="small muted">${note}</p>`}
     <dl class="dated">${rows.map(([date, text]) => html`<div><dt>${date}</dt><dd>${text}</dd></div>`)}</dl>
     ${children}
   </section>`;

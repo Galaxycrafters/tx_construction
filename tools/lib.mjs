@@ -18,3 +18,9 @@ export function formatGeo({ layers: { trees, ...layers }, ...head }) {
   const treeRows = Array.from({ length: Math.ceil(trees.length / 60) }, (_, i) => '      ' + trees.slice(i * 60, i * 60 + 60).join(','));
   return `{\n${top}  "layers": {\n${Object.entries(layers).map(([k, v]) => `    ${JSON.stringify(k)}: ${rows(v)}`).join(',\n')},\n    "trees": [\n${treeRows.join(',\n')}\n    ]\n  }\n}\n`;
 }
+
+/** The flights as text: one flight per line. */
+export function formatFlights({ flights, ...head }) {
+  const top = Object.entries(head).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},\n`).join('');
+  return `{\n${top}  "flights": [\n${flights.map((f) => '    ' + JSON.stringify(f)).join(',\n')}\n  ]\n}\n`;
+}

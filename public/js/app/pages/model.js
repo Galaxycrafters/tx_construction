@@ -42,7 +42,7 @@ function SiteModel({ data, stats, look }) {
         ${structure && (bay ? html`<${BayCard} data=${data} structure=${structure} bay=${bay} flight=${flight} onClose=${() => change({ bay: null })} />`
           : html`<div class="hint">Select a bay in the model to see its history.</div>`)}
         ${structure && html`<a class="tall" href=${urlFor(data, 'building.html', { id: view, flight, bay })}>Open the full ${structure.kind.name.toLowerCase()} page</a>`}
-        ${data.illustrative && html`<div class="note">The site layout is real, from OpenStreetMap. The progress shown is illustrative, not read from footage${data.estimated.map((s) => `, and ${s.name} is placed by estimate`).join('')}.</div>`}
+        ${data.illustrative && html`<div class="note">The site layout is real, from OpenStreetMap${data.flights.real && ', and so are the flights'}. The progress shown is illustrative, not read from footage${data.estimated.map((s) => `, and ${s.name} is placed by estimate`).join('')}.</div>`}
       </aside>
     </main>`;
 }
@@ -71,6 +71,7 @@ function SitePanel({ data, stats, flight, date, onGo }) {
     </div>
     <div class="card">
       <h2>Changed on this flight</h2>
+      ${data.flights.real && data.illustrative && html`<p class="small muted">Made up, not seen in Joe's video.</p>`}
       ${changes.map((c) => html`<button type="button" class="pick change-row" onClick=${() => onGo(c.id)}><span class="changed-mark"></span><span><span class="strong">${c.name}</span><br /><span class="muted">${c.text}</span></span></button>`)}
       ${!changes.length && html`<p class="muted">${flight ? 'Nothing changed between this flight and the one before.' : 'This is the first flight, so there is nothing to compare it with.'}</p>`}
     </div>`;

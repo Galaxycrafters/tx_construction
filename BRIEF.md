@@ -9,8 +9,9 @@ The record is meant to come from Joe Tegtmeyer's flyover videos: stills from a f
 the model, an AI reads what is built in each bay, and Joe reviews the changes before they are published.
 That part is planned, not built, and it needs Joe's agreement first.
 
-**Today the progress data is illustrative.** The site layout is real (OpenStreetMap); the progress is
-made up to show how the site works. The site says so wherever it shows progress, until real data replaces it.
+**Today the progress data is illustrative.** The site layout is real (OpenStreetMap), and so are the flights and
+videos (Joe's YouTube channel). The progress is made up to show how the site works, and can differ a lot from what
+a video shows. The site says so wherever it shows progress next to a flight, until real data replaces it.
 
 ## Who it is for
 

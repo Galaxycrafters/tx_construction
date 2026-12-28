@@ -151,9 +151,12 @@ canvas { display: block; }
 
 /* ---- Flights ---- */
 .flights { display: flex; flex-direction: column; gap: 16px; padding: 36px 32px 40px; }
+.flights .intro .note { max-width: 760px; }
 .flights .intro { gap: 10px; padding-bottom: 8px; }
 .lead { max-width: 640px; font-size: 17px; }
-.bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; border-bottom: 1px solid var(--line); }
+.video-title { font-weight: 600; }
+td > .change-line { margin-top: 2px; font-size: 14px; }
+.bars { display: flex; align-items: flex-end; gap: clamp(0px, 0.25%, 3px); height: 120px; border-bottom: 1px solid var(--line); }
 .bars a { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; }
 .bars span { width: 100%; background: var(--ink); }
 .bars a:hover { opacity: 1; }
@@ -194,7 +197,6 @@ td > a { display: block; width: fit-content; }
   .model .label { display: none; } /* they would cover each other; the same names are buttons above the model */
   .months { font-size: 11px; }
   .flights { padding: 24px 16px; }
-  .bars { gap: 2px; }
   /* one block per flight instead of a table that has to be scrolled sideways */
   thead { position: absolute; clip-path: inset(50%); }
   tbody, tr { display: block; }

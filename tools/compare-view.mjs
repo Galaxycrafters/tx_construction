@@ -6,6 +6,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { buildSite } from '../public/js/model/site.js';
 import { toneOf } from '../public/js/view/layers/buildings.js';
+import { serveDesign } from './design-data.mjs';
 import { readData } from './lib.mjs';
 import { serve } from './serve.mjs';
 
@@ -30,6 +31,7 @@ let failed = 0;
 async function worker() {
   const page = await browser.newPage({ viewport: { width: 1200, height: 700 } });
   await page.route('**/blank.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body style="margin:0">' }));
+  await serveDesign(page);
   await page.goto(server.url + 'blank.html');
   await page.addScriptTag({ content: script });
   for (let c; (c = todo.shift());) {

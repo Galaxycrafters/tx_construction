@@ -10,7 +10,8 @@ After any change, run `npm run validate`, and `npm test` before a pull request.
 | Change what is counted, or its colour in the chart | `metrics` in `catalog.json` |
 | Correct a height, or where a structure stands | its file in `structures/` |
 | Change its bays | its file in `structures/`: change the grid, raise `modelRev`, and run `node tools/remap-bays.mjs <id>` |
-| Record what a flight showed | add the flight to `flights.json`, and an entry at the end of the `progress/` files |
+| Bring the flights up to date | run `npm run flights`, or `npm run flights -- --check` to only see what is new |
+| Record what a flight showed | an entry at the end of the `progress/` files |
 | Bring the surroundings up to date with the map | run `npm run map`, or `npm run map -- --check` to only see what changed |
 | Correct or add to the surroundings | `site.overrides.json`. `site.geo.json` comes from the map and is not edited by hand |
 
@@ -40,6 +41,24 @@ Progress goes by size, square metres or metres of wall, so a new grid does not c
 Add `debug` to the address of a page with a model, such as `model.html?view=optimus&debug`. A panel then lets you
 switch layers off and on, and show bay names, a grid in site coordinates and the ids of the map buildings. It
 gives the camera as text to paste into a structure file, and the coordinates under the pointer.
+
+## Flights
+
+`npm run flights` reads Joe Tegtmeyer's YouTube channel and adds every flight over the site to `flights.json`: its
+date and time, his title, the video, and where in it the flight starts and ends. It lists the videos it left out.
+
+- **With a key** it reads everything since the day in `since`. Make a key for the "YouTube Data API v3" at
+  <https://console.cloud.google.com/apis/credentials>. It is free for this use. Put it in a file called `.env` in
+  the root of the project, as `YOUTUBE_API_KEY=...`. Git ignores that file.
+- **Without a key** it reads the channel's public feed, which only has the 15 newest videos. Flights that are in the
+  list already stay, so running it every few weeks misses nothing.
+- A flight keeps its id and date, because the progress logs refer to them, even when Joe changes the title.
+- A video that is taken for a flight by mistake: put its id in `notFlights`.
+- [YouTube's rules](https://developers.google.com/youtube/terms/developer-policies) ask that titles and links are
+  refreshed or removed within 30 days. Every run refreshes what it reads, and `npm run validate` says when it is time.
+
+Illustrative progress is spread over the flights there are: the tool rewrites it after adding any. Logs with real
+progress are never touched. The tests use the design's own 38 weekly flights, so new flights do not change them.
 
 ## How the model is drawn
 

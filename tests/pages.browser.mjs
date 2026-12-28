@@ -1,15 +1,18 @@
 // Clicks through the pages in a real browser, the way a visitor would.
 //   npm run test:pages        (needs npx playwright install --with-deps chromium)
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
 import { buildFlights } from '../public/js/core/flights.js';
 import { buildCatalog } from '../public/js/model/catalog.js';
 import { buildStructure } from '../public/js/model/structure.js';
-import { readData } from '../tools/lib.mjs';
+import { readDesign as readData, serveDesign } from '../tools/design-data.mjs';
 import { remap } from '../tools/remap-bays.mjs';
 import { serve } from '../tools/serve.mjs';
 
+// the flights the site has today
+const real = JSON.parse(await readFile(new URL('../public/data/flights.json', import.meta.url), 'utf8')), newest = real.flights.at(-1);
 let server, browser;
 // the visits do not depend on each other, so a few run at the same time
 describe('the pages', { concurrency: 4 }, () => {
@@ -17,13 +20,17 @@ before(async () => { [server, browser] = await Promise.all([serve(), chromium.la
 after(async () => { await browser.close(); server.close(); });
 
 /** Opens a page of the site, runs the steps, and fails on any error the page reports. */
-const visit = (name, path, steps, options = {}) => it(name, async () => {
+const visit = (name, path, steps, { today, ...options } = {}) => it(name, async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', ...options }), page = await context.newPage(), errors = [];
   page.setDefaultTimeout(5000);
   page.on('pageerror', (e) => errors.push(e.message));
+  // today's flights and progress for the tests that ask for them; otherwise the design's, which do not change
+  if (!today) await serveDesign(page);
   try {
     await page.goto(server.url + path);
     await page.waitForSelector('main:not(.message)');
+    // the names on the model are drawn again when their font arrives
+    await page.evaluate(() => document.fonts.ready.then(() => new Promise(requestAnimationFrame)));
     await steps(page);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
@@ -182,7 +189,8 @@ it('a fifth structure and a new stage need nothing but data', async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' }), page = await context.newPage(), errors = [];
   page.setDefaultTimeout(5000);
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.route('**/data/**', (r) => { const path = new URL(r.request().url()).pathname.split('/data/')[1]; return files[path] ? r.fulfill({ json: files[path] }) : r.continue(); });
+  await serveDesign(page);
+  await page.route('**/data/**', (r) => { const path = new URL(r.request().url()).pathname.split('/data/')[1]; return files[path] ? r.fulfill({ json: files[path] }) : r.fallback(); });
   try {
     for (const path of ['index.html', 'flights.html', 'model.html?view=annex']) {
       await page.goto(server.url + path);
@@ -232,6 +240,7 @@ it('a structure with a new grid keeps its history on every page', async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' }), page = await context.newPage(), errors = [];
   page.setDefaultTimeout(5000);
   page.on('pageerror', (e) => errors.push(e.message));
+  await serveDesign(page);
   await page.route('**/structures/optimus.json', (r) => r.fulfill({ json: next }));
   await page.route('**/progress/optimus.json', (r) => r.fulfill({ json: moved }));
   try {
@@ -250,6 +259,7 @@ it('what is added by hand is drawn: roof units, a building, labels', async () =>
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const see = async (change) => {
     const page = await context.newPage();
+    await serveDesign(page);
     if (change) await page.route('**/site.overrides.json', async (r) => { const json = await (await r.fetch()).json(); change(json); await r.fulfill({ json }); });
     await page.goto(server.url + 'model.html');
     await page.waitForSelector('main:not(.message)');
@@ -265,6 +275,8 @@ it('what is added by hand is drawn: roof units, a building, labels', async () =>
 
 visit('fine detail shows from close by and changes nothing from afar', 'model.html?debug', async (page) => {
   const detail = page.locator('.debug').getByLabel('Fine detail'), both = async () => { const on = await picture(page); await detail.uncheck(); const off = await picture(page); await detail.check(); return [on, off]; };
+  // the panel arrives after the page, and shows the bay names
+  await detail.waitFor();
   const [far, plainFar] = await both();
   assert.equal(far, plainFar);
   await page.locator('.views').getByRole('button', { name: 'Chip fab' }).click();
@@ -300,4 +312,33 @@ visit('without ?debug the tools are not loaded', 'model.html', async (page) => {
   assert.deepEqual(await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /debug|workbench/.test(n))), []);
   assert.equal(await page.locator('.debug').count(), 0);
 });
+
+// ---- today's flights ----
+visit('real flights link to their videos, and made-up progress is called that', 'flights.html', async (page) => {
+  const first = page.locator('tbody tr').first(), href = `${newest.video}${newest.footage ? `&t=${newest.footage[0]}s` : ''}`;
+  assert.equal(await first.locator('.video-title a').getAttribute('href'), href);
+  assert.equal(await first.locator('.video-title').textContent(), newest.title);
+  await page.getByText('What changed in the model is not: it is made up').waitFor();
+  for (const [path, words] of [['index.html', 'The changes below are not'], ['model.html', 'Made up, not seen in Joe'], ['building.html?id=chipfab&bay=A01', 'Made up, not seen in Joe']]) {
+    await page.goto(server.url + path);
+    await page.getByText(words).first().waitFor();
+    await page.locator('.badge', { hasText: 'Illustrative progress data' }).waitFor();
+  }
+  await page.goto(server.url + 'model.html');
+  assert.equal(await page.getByRole('link', { name: 'Watch Joe\'s video' }).getAttribute('href'), href);
+}, { today: true });
+
+visit('a hundred flights fit on a phone', 'flights.html', async (page) => {
+  const flights = Array.from({ length: 110 }, (_, i) => new Date(Date.UTC(2026, 3, 1) + i * 2.5 * 864e5).toISOString().slice(0, 10)).map((date) => ({ id: date, date }));
+  await page.route('**/data/flights.json', (r) => r.fulfill({ json: { ...real, flights } }));
+  await page.route('**/data/progress/*.json', async (r) => { const { structure } = await (await r.fetch()).json(); await r.fulfill({ json: { structure, modelRev: 1, basis: 'illustrative', flights: [] } }); });
+  for (const path of ['flights.html', 'model.html']) {
+    await page.goto(server.url + path);
+    await page.waitForSelector('main:not(.message)');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, path);
+  }
+  const bars = await page.goto(server.url + 'flights.html').then(() => page.waitForSelector('.bars')).then((b) => b.evaluate((el) => [...el.children].map((c) => c.getBoundingClientRect().width)));
+  assert.equal(bars.length, 110);
+  assert.ok(Math.min(...bars) > 1.5, `a bar is ${Math.min(...bars)} px wide`);
+}, { viewport: { width: 390, height: 844 } });
 });
