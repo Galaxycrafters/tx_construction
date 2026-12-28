@@ -50,7 +50,8 @@ export function drawPlan(canvas, s, { flight, bay: selected, changes, look }) {
     line(color, 3, ...{ 'row-': [[b.x, b.y - 1.5], [r, b.y - 1.5]], 'row+': [[b.x, l + 1.5], [r, l + 1.5]], 'col-': [[b.x - 1.5, b.y], [b.x - 1.5, l]], 'col+': [[r + 1.5, b.y], [r + 1.5, l]] }[side]);
   }
   const chosen = selected && selected.structure === s.id && s.bays[s.bayIndex.get(selected.id)];
-  if (chosen) frame(pal.select, 3, box(chosen), -0.5);
+  // with a line in the opposite tone inside it, so it also stands out on a bay of its own colour
+  if (chosen) { frame(pal.halo, 2, box(chosen), 2); frame(pal.select, 3, box(chosen), -0.5); }
 }
 
 /** The name of the bay at a point of the plan, or null. */

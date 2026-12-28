@@ -6,7 +6,8 @@ import { setLook, useLook } from './look.js';
 
 export const structureUrl = (id) => 'building.html?id=' + encodeURIComponent(id);
 
-/** Starts a page. `Body` gets { data, stats, look }. `current` is its name in the menu, or a structure's id. */
+/** Starts a page. `Body` gets { data, stats, look }. `current` is its name in the menu; for a structure's page,
+    a function that finds its id in the data. */
 export function startPage(current, Body) {
   const root = document.getElementById('app');
   const show = (state) => render(html`<${Page} current=${current} Body=${Body} ...${state} />`, root);
@@ -15,9 +16,9 @@ export function startPage(current, Body) {
 }
 
 function Page({ current, Body, data, stats, error }) {
-  const look = useLook();
+  const look = useLook(), here = typeof current === 'function' ? data && current(data) : current;
   return html`
-    <${Header} current=${current} data=${data} look=${look} />
+    <${Header} current=${here} data=${data} look=${look} />
     ${data ? html`<${Body} data=${data} stats=${stats} look=${look} />`
       : html`<main class="message" role="status">${error ? 'The site data could not be loaded. Please try again later.' : 'Loading the site model…'}</main>`}
     <${Footer} />`;

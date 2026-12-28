@@ -106,3 +106,26 @@ visit('two fingers zoom the model, and one still turns it afterwards', 'model.ht
   assert.notEqual(await picture(page), zoomed);
   await address(page, '');
 }, { hasTouch: true });
+
+for (const [id, name, facts] of [['optimus', 'Optimus factory', ['925 by 300 m', '444 bays', '3 floors and a roof']], ['chipfab', 'Chip fab', ['450 by 150 m', '108 bays', 'One hall, 24 m high']],
+  ['cortex', 'Cortex 2 extension', ['100 by 100 m', '16 bays', 'One hall, 14 m high']], ['lonetree', 'Lone Tree Field', ['300 by 250 m', '120 bays']]]) {
+  visit(`the page of ${name}`, `building.html?id=${id}`, async (page) => {
+    await heading(page, name);
+    assert.equal(await page.title(), `${name} · Giga Texas Build Tracker`);
+    assert.deepEqual(await page.locator('.facts dt').allTextContents(), facts);
+    assert.equal(await page.locator('.chart polyline').count(), await page.locator('aside .progress').count());
+    assert.equal(await page.locator('.menu a[aria-current=page]').textContent(), name);
+  });
+}
+
+visit('a bay can be picked on the plan, by mouse and by keyboard', 'building.html?id=optimus&flight=2026-08-19', async (page) => {
+  const plan = page.locator('.plan canvas');
+  await plan.click({ position: { x: 12, y: 12 } });
+  await heading(page, 'Optimus factory, bay A01');
+  await plan.press('ArrowRight'); await plan.press('ArrowDown'); await plan.press('ArrowUp'); await plan.press('ArrowUp');
+  await heading(page, 'Optimus factory, bay A02');
+  await address(page, '?id=optimus&flight=2026-08-19&bay=A02');
+  await page.getByText('Bay A02. On 19 Aug 2026').waitFor();
+});
+
+visit('a structure page without a name shows the first structure', 'building.html', (page) => heading(page, 'Optimus factory'));
