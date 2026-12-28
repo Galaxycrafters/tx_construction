@@ -13,7 +13,8 @@
     "compare": "node tools/compare-view.mjs",
     "shots": "node tools/shots.mjs",
     "test:pages": "node --test tests/pages.browser.mjs",
-    "map": "node tools/osm-extract.mjs"
+    "map": "node tools/osm-extract.mjs",
+    "flights": "node --env-file-if-exists=.env tools/fetch-flights.mjs"
   },
   "devDependencies": {
     "ajv": "8.21.0",

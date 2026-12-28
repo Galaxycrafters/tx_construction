@@ -70,4 +70,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const p of problems) console.error(p);
   if (problems.length) process.exit(1);
   console.log(`The data in ${DATA} is valid`);
+  const { refreshed } = await readData('flights.json'), age = Math.floor((Date.now() - Date.parse(refreshed)) / 864e5);
+  if (age > 30) console.log(`Titles and links of the videos were last refreshed ${age} days ago. YouTube asks for every 30 days: run npm run flights`);
 }

@@ -2,11 +2,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "flights.schema.json",
   "title": "flights.json: every flight, oldest first",
-  "type": "object", "required": ["basis", "credit", "channel", "flights"], "additionalProperties": false,
+  "type": "object", "required": ["basis", "credit", "channel", "channelId", "since", "flights"], "additionalProperties": false,
   "properties": {
     "basis": { "$ref": "common.schema.json#/$defs/basis" },
     "credit": { "type": "string" },
     "channel": { "description": "Where to send people when a flight has no video link", "type": "string", "pattern": "^https://" },
+    "channelId": { "description": "YouTube's own id of the channel", "type": "string", "pattern": "^UC[A-Za-z0-9_-]{22}$" },
+    "since": { "description": "tools/fetch-flights.mjs leaves out flights before this day", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "notFlights": { "description": "Ids of videos that look like a flight over the site but are not", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "refreshed": { "description": "The day titles and links were last checked with YouTube, which asks for at least every 30 days", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
     "flights": {
       "type": "array", "minItems": 1,
       "items": {
@@ -14,8 +18,10 @@
         "properties": {
           "id": { "description": "The date, with a letter after it for a second flight on the same day", "$ref": "common.schema.json#/$defs/flightId" },
           "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
-          "title": { "type": "string" },
-          "video": { "type": "string", "pattern": "^https://" }
+          "time": { "description": "When the flight started, in Texas", "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+          "title": { "description": "Joe's own title, without the date", "type": "string" },
+          "video": { "type": "string", "pattern": "^https://" },
+          "footage": { "description": "Where the footage of the flight starts and ends in the video, in seconds", "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 }
         }
       }
     }

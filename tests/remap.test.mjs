@@ -10,7 +10,7 @@ import { buildProgress } from '../public/js/core/progress.js';
 import { buildStats } from '../public/js/core/stats.js';
 import { buildCatalog } from '../public/js/model/catalog.js';
 import { buildStructure } from '../public/js/model/structure.js';
-import { readData } from '../tools/lib.mjs';
+import { readDesign as readData } from '../tools/design-data.mjs';
 import { remap } from '../tools/remap-bays.mjs';
 
 const catalog = buildCatalog(await readData('catalog.json')), flights = buildFlights(await readData('flights.json'));

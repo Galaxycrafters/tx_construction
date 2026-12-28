@@ -6,21 +6,19 @@ import { loadDataset } from '../public/js/core/dataset.js';
 import { buildStats } from '../public/js/core/stats.js';
 import { bayName } from '../public/js/model/structure.js';
 import { loadReference } from '../tools/reference/load.mjs';
-import { readData } from '../tools/lib.mjs';
+import { readDesign } from '../tools/design-data.mjs';
 
 const T = loadReference(), plain = (x) => JSON.parse(JSON.stringify(x));
-const data = await loadDataset(readData), stats = buildStats(data);
-const real = data.structures.some((s) => s.progress.basis !== 'illustrative' || s.modelRev !== 1);
-const parity = (name, run) => test(name, { skip: real && 'the site no longer shows the design\'s schedule' }, run);
+const data = await loadDataset(readDesign), stats = buildStats(data);
 const flights = data.flights.list.map((_, k) => k), dateFor = (k) => data.flights.list[k].label;
 
-parity('flights and month marks', () => {
+test('flights and month marks', () => {
   assert.deepEqual(flights.map(dateFor), flights.map(T.dateOf));
   assert.equal(data.flights.last, T.LAST);
   for (const axis of ['date', 'step']) assert.deepEqual(data.flights.months.map((m) => ({ name: m.name, left: (m[axis] * 100).toFixed(2) + '%' })), plain(T.months));
 });
 
-parity('progress rows, structure cards and change lists', () => {
+test('progress rows, structure cards and change lists', () => {
   for (const k of flights) {
     assert.deepEqual(stats.siteRows(k).map((r) => [r.id, r.name, r.percent, r.note]), plain(T.siteRows(k)).map((r) => [r.id, r.name, r.pct, r.note]));
     // Where the design highlights bays but has no words for the change, we do say something.
@@ -34,14 +32,14 @@ parity('progress rows, structure cards and change lists', () => {
   }
 });
 
-parity('milestones', () => {
+test('milestones', () => {
   for (const s of data.structures) {
     const mine = stats.milestones(s).map((m) => [m.flight, m.text]), ref = plain(T.milestones(T.struct(s.id))).map((m) => [m.k, m.text]);
     assert.deepEqual(mine, ref);
   }
 });
 
-parity('the state and history of every bay', () => {
+test('the state and history of every bay', () => {
   for (const s of data.structures) {
     const ref = T.struct(s.id);
     for (let i = 0; i < ref.nx; i++) for (let j = 0; j < ref.ny; j++) for (const k of [0, 9, 20, 31, 37]) {

@@ -6,7 +6,11 @@ const DAY = 864e5;
 export function buildFlights(raw) {
   const list = raw.flights.map((f, index) => {
     const t = Date.parse(f.date + 'T00:00:00Z'), d = new Date(t);
-    return { ...f, index, t, label: `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`, video: f.video || null };
+    return {
+      ...f, index, t, label: `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`, clock: f.time ? clockOf(f.time) : null,
+      // the video opens where the footage of the flight starts, after the introduction
+      video: f.video ? f.video + (f.footage ? `&t=${f.footage[0]}s` : '') : null
+    };
   });
   if (!list.length) throw new Error('There are no flights');
   const byId = new Map(list.map((f) => [f.id, f.index])), last = list.length - 1;
@@ -23,13 +27,19 @@ export function buildFlights(raw) {
   const shareByDate = (t) => (t1 > t0 ? (t - t0) / (t1 - t0) : 0);
 
   return {
-    basis: raw.basis, channel: raw.channel, credit: raw.credit, list, last,
+    basis: raw.basis, real: raw.basis === 'observed', channel: raw.channel, credit: raw.credit, list, last,
     indexOf(id) { if (!byId.has(id)) throw new Error(`There is no flight "${id}"`); return byId.get(id); },
     has: (id) => byId.has(id),
     shareByDate: (k) => shareByDate(list[k].t),
     /** Month marks for an axis: { name, date, step }, the last two as shares from 0 to 1. */
     months: monthsBetween(t0, t1).map((m) => ({ name: m.name, date: shareByDate(m.t), step: shareByStep(m.t) }))
   };
+}
+
+/** 08:55 as 8:55 AM: the time is Texan, and so is the way to write it. */
+function clockOf(time) {
+  const [h, m] = time.split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
 // The first flight's month sits at the start of the axis; the others at the first of the month.
