@@ -63,10 +63,10 @@ function Structure({ data, stats, look, structure }) {
 }
 
 function factsOf({ zones, bays, floors, placement, height, kind }) {
-  const area = Math.round(zones.reduce((sum, z) => sum + z.length * z.width, 0)), sizes = new Set(bays.flatMap((b) => [b.length, b.width]));
+  const area = Math.round(bays.reduce((sum, b) => sum + b.length * b.width, 0)), sizes = new Set(bays.flatMap((b) => [b.length, b.width]));
   const has = (id) => kind.elements.some((e) => e.id === id);
   return [
-    [zones.length === 1 ? `${Math.round(zones[0].length)} by ${Math.round(zones[0].width)} m` : `${area.toLocaleString('en-GB')} m²`, placement === 'mapped' ? 'Footprint, from the mapped site outline' : 'Footprint, placed by estimate'],
+    [zones.length === 1 && !zones[0].omit ? `${Math.round(zones[0].length)} by ${Math.round(zones[0].width)} m` : `${area.toLocaleString('en-GB')} m²`, placement === 'mapped' ? 'Footprint, from the mapped site outline' : 'Footprint, placed by estimate'],
     [`${bays.length} bays`, sizes.size === 1 ? `Tracked on a ${[...sizes][0]} m grid` : 'Tracked one by one'],
     ...(has('roof') ? [[floors ? `${floors} ${floors === 1 ? 'floor' : 'floors'} and a roof` : `One hall, ${height} m high`, 'Levels drawn in the model']] : [])
   ];
