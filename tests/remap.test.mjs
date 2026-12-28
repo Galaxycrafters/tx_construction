@@ -64,11 +64,18 @@ const go = (from, to, log, options) => { const r = remap(build(from), build({ ..
 test('a joined bay reaches a stage when more than half of it has', () => {
   const log = seen([up('foundation', 'poured', ['A01'])], [up('foundation', 'excavated', ['A02'])], [up('foundation', 'poured', ['A02'])]);
   const one = go(hall(), hall({ columns: [40] }), log);
-  assert.deepEqual(one.updates, [[up('foundation', 'excavated', ['A01'])], [up('foundation', 'poured', ['A01'])]]);
-  assert.deepEqual(one.log.flights.map((f) => f.flight), ['2026-04-08', '2026-04-15']);
+  // the first flight was looked at, so it stays in the record, although less than half of the bay was poured
+  assert.deepEqual(one.updates, [[], [up('foundation', 'excavated', ['A01'])], [up('foundation', 'poured', ['A01'])]]);
+  assert.deepEqual(one.log.flights.map((f) => f.flight), ['2026-04-01', '2026-04-08', '2026-04-15']);
   const uneven = go(hall({ columns: [30, 10] }), hall({ columns: [40] }), seen([up('foundation', 'poured', ['A01'])]));
   assert.deepEqual(uneven.updates, [[up('foundation', 'poured', ['A01'])]]);
   assert.deepEqual(uneven.report.mixed, ['A01']);
+});
+
+test('a recorded flight without changes, and where things were seen, survive a new grid', () => {
+  const log = seen([{ ...up('foundation', 'poured', ['A01', 'A02']), seen: 300 }], [], [{ ...up('foundation', null, ['A01']), seen: 410 }]);
+  const r = go(hall(), hall({ columns: { count: 4, size: 10 } }), log);
+  assert.deepEqual(r.updates, [[{ ...up('foundation', 'poured', ['A01', 'A02', 'A03', 'A04']), seen: 300 }], [], [{ ...up('foundation', null, ['A01', 'A02']), seen: 410 }]].map((u) => u.map(({ element, stage, seen: s, bays }) => ({ element, stage, seen: s, bays }))));
 });
 
 test('what is new has no history, and the report says so', () => {

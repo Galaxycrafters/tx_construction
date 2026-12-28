@@ -18,7 +18,7 @@ export function ProgressChart({ data, stats, structure, flight }) {
         <svg class="chart" viewBox="0 0 1000 250" role="img" aria-label=${`Share done by flight. On ${flights.list[flight].label}: ${stats.rows(structure, flight).map((r) => `${r.name} ${r.percent}`).join(', ')}`}>
           ${[0, 0.25, 0.5, 0.75, 1].map((v) => html`<line class="grid-line" x1=${X[0]} x2=${X[1]} y1=${y(v)} y2=${y(v)} /><text x=${X[0] - 8} y=${Number(y(v)) + 4} text-anchor="end">${v * 100}%</text>`)}
           ${flights.months.map((m) => html`<text x=${x(m.date)} y="242">${m.name}</text>`)}
-          ${metrics.map((m) => html`<polyline points=${stats.series(structure, m).map((v, k) => at(k) + ',' + y(v)).join(' ')} style=${{ stroke: m.color }} />`)}
+          ${metrics.map((m) => html`<polyline points=${stats.series(structure, m).flatMap((v, k) => (v === null ? [] : [at(k) + ',' + y(v)])).join(' ')} style=${{ stroke: m.color }} />`)}
           <line class="now" x1=${at(flight)} x2=${at(flight)} y1="14" y2="224" />
         </svg>
       </div>

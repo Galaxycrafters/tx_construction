@@ -7,9 +7,9 @@ export function buildFlights(raw) {
   const list = raw.flights.map((f, index) => {
     const t = Date.parse(f.date + 'T00:00:00Z'), d = new Date(t);
     return {
-      ...f, index, t, label: `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`, clock: f.time ? clockOf(f.time) : null,
+      ...f, page: f.video, index, t, label: `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`, clock: f.time ? clockOf(f.time) : null,
       // the video opens where the footage of the flight starts, after the introduction
-      video: f.video ? f.video + (f.footage ? `&t=${f.footage[0]}s` : '') : null
+      video: videoAt(f, f.footage?.[0])
     };
   });
   if (!list.length) throw new Error('There are no flights');
@@ -35,6 +35,12 @@ export function buildFlights(raw) {
     months: monthsBetween(t0, t1).map((m) => ({ name: m.name, date: shareByDate(m.t), step: shareByStep(m.t) }))
   };
 }
+
+/** The link to a moment in a flight's video, or to its start; null when it has no video. */
+export const videoAt = (flight, seconds) => {
+  const url = flight.page ?? flight.video;
+  return url ? url + (seconds === undefined ? '' : `&t=${Math.floor(seconds)}s`) : null;
+};
 
 /** 08:55 as 8:55 AM: the time is Texan, and so is the way to write it. */
 function clockOf(time) {

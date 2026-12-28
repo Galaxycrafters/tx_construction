@@ -15,6 +15,10 @@
       "properties": {
         "id": { "$ref": "common.schema.json#/$defs/id" },
         "name": { "type": "string" },
+        "after": {
+          "description": "What must be there before it: [element, stage]. The recording page fills it in, so that a roof brings the steel under it",
+          "type": "array", "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 }
+        },
         "per": { "description": "How many a bay has: one, one per floor, or one per outer side", "enum": ["bay", "floor", "side"] },
         "draw": { "description": "The drawer in js/view/layers/elements.js. Left out: a plain coloured top", "type": "string" },
         "plan": { "description": "How the bay plan shows it: fills the square, a frame, the outer edge, or not at all", "enum": ["fill", "frame", "edge", null] },

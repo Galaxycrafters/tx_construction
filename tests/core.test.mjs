@@ -23,13 +23,14 @@ test('one flight is enough', () => {
 
 // A small site of its own, so these do not depend on what the real files say.
 const flights = ['2026-01-01', '2026-01-08', '2026-01-15'];
+// an update list per flight; null for a flight nobody looked at
 async function site(updates, { catalog = (c) => c, floors = [4], columns = { count: 2, size: 10 } } = {}) {
   const files = {
     'manifest.json': { structures: ['hall'] }, 'catalog.json': catalog(await readData('catalog.json')),
     'flights.json': { basis: 'observed', flights: flights.map((date) => ({ id: date, date })) },
     'site.geo.json': { layers: {} }, 'site.overrides.json': {},
     'structures/hall.json': { id: 'hall', name: 'Hall', kind: 'building', modelRev: 1, zones: [{ id: 'main', center: [0, 0], angle: 0, columns, rows: { count: 1, size: 10 }, floors, top: 8 }] },
-    'progress/hall.json': { structure: 'hall', modelRev: 1, basis: 'observed', flights: updates.map((u, i) => ({ flight: flights[i], updates: u })).filter((f) => f.updates.length) }
+    'progress/hall.json': { structure: 'hall', modelRev: 1, basis: 'observed', flights: updates.flatMap((u, i) => (u ? [{ flight: flights[i], updates: u }] : [])) }
   };
   const data = await loadDataset(async (p) => files[p]);
   return { data, hall: data.structure('hall'), stats: buildStats(data) };
@@ -47,7 +48,7 @@ test('an update holds until the next one, and a stage can go back', async () => 
 
 test('a change that no metric counts is still a change', async () => {
   const { stats } = await site([[], [up('foundation', 'excavated', ['A01'])]]);
-  assert.deepEqual(stats.changes(1), [{ id: 'hall', name: 'Hall', text: '1 bay moved to the next stage' }]);
+  assert.deepEqual(stats.changes(1), [{ id: 'hall', name: 'Hall', text: '1 bay moved to the next stage', madeUp: false }]);
 });
 
 test('a new stage in the catalog needs no code', async () => {
@@ -81,4 +82,36 @@ test('progress goes by size, so large bays count for more', async () => {
   // 30 of the 100 metres around it
   assert.equal(row('Walls closed'), '30%');
   assert.equal(stats.done(hall, data.catalog.metric('foundations'), 0), 1);
+});
+
+test('a record that starts later says nothing about the time before', async () => {
+  const { data, hall, stats } = await site([null, [up('foundation', 'poured', ['A01'])], [up('foundation', 'poured', ['A02'])]]);
+  assert.deepEqual([hall.progress.from, [0, 1, 2].map(hall.progress.known)], [1, [false, true, true]]);
+  assert.deepEqual([0, 1, 2].map((k) => stats.rows(hall, k)[0]).map((r) => [r.percent, r.delta]), [['–', 'Not recorded yet'], ['50%', 'No change on this flight'], ['100%', '+1 bays on this flight']]);
+  assert.deepEqual(stats.series(hall, data.catalog.metric('foundations')), [null, 0.5, 1]);
+  assert.deepEqual([0, 1, 2].map(stats.moved), [0, 0, 1]);
+  assert.equal(stats.siteRows(0)[0].note, 'Not recorded yet');
+  assert.equal(describeBay(data, hall, 'A01', 0).now, 'Not recorded yet on 1 Jan 2026. The record of this structure starts on 8 Jan 2026.');
+  assert.deepEqual(describeBay(data, hall, 'A01', 2).events.map((e) => e.date), ['By 8 Jan 2026']);
+  assert.deepEqual(stats.milestones(hall).map((m) => m.date), ['By 8 Jan 2026']);
+});
+
+test('a flight nobody looked at is not a flight without changes', async () => {
+  const { hall, stats } = await site([[up('foundation', 'poured', ['A01'])], null, []]);
+  assert.deepEqual([1, 2].map((k) => stats.rows(hall, k)[0].delta), ['This flight has not been looked at yet', 'No change on this flight']);
+  assert.match(stats.silence(1), /Nobody has noted/);
+  assert.match(stats.silence(2), /Nothing changed/);
+});
+
+test('a record without flights knows nothing', async () => {
+  const { data, hall, stats } = await site([]);
+  assert.equal(stats.rows(hall, 2)[0].percent, '–');
+  assert.equal(describeBay(data, hall, 'A01', 2).now, 'Not recorded yet on 15 Jan 2026.');
+  assert.deepEqual([stats.milestones(hall), stats.changes(2)], [[], []]);
+});
+
+test('a line of history links to the moment it was seen', async () => {
+  const { data, hall } = await site([[{ ...up('foundation', 'poured', ['A01']), seen: 754 }, up('foundation', 'poured', ['A02'])]]);
+  data.flights.list[0].page = 'https://www.youtube.com/watch?v=x';
+  assert.deepEqual(['A01', 'A02'].map((id) => describeBay(data, hall, id, 0).events[0].video), ['https://www.youtube.com/watch?v=x&t=754s', null]);
 });

@@ -1,5 +1,6 @@
 // One bay in words: its state on a flight, and how it got there.
 import { compassName } from '../model/structure.js';
+import { videoAt } from './flights.js';
 import { dateOf } from './stats.js';
 
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
@@ -8,7 +9,9 @@ const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key
 export function describeBay(dataset, structure, bayId, k, limit = 7) {
   const bay = structure.bays[structure.bayIndex.get(bayId)];
   if (!bay) return null;
-  const { at } = structure.progress, b = bay.index;
+  const { at, from, known, seen } = structure.progress, b = bay.index, { list } = dataset.flights;
+  const about = { id: bay.id, title: `${structure.name}, bay ${bay.id}` };
+  if (!known(k)) return { ...about, now: `Not recorded yet on ${list[k].label}.${from < list.length ? ` The record of this structure starts on ${list[from].label}.` : ''}`, events: [] };
   const parts = structure.parts.map((part, p) => ({ ...part, p })).filter((part) => part.in(bay));
 
   const now = structure.kind.elements.flatMap((element) => {
@@ -23,20 +26,21 @@ export function describeBay(dataset, structure, bayId, k, limit = 7) {
   if (!now.length) now.push(structure.kind.elements.find((e) => e.none)?.none ?? 'Nothing built yet');
 
   const events = [];
-  for (let f = k; f >= 0 && events.length < limit; f--) {
+  for (let f = k; f >= from && events.length < limit; f--) {
     // of two things seen on the same flight, the one that is built later comes first
     for (const x of [...parts].reverse()) {
-      const value = at(x.p, b, f), before = f ? at(x.p, b, f - 1) : 0;
+      const value = at(x.p, b, f), before = f > from ? at(x.p, b, f - 1) : 0;
       if (value === before) continue;
       const total = parts.filter((y) => y.element === x.element).length;
       const words = { part: x.part, total, side: x.side === undefined ? '' : compassName(bay.sides[x.side].normal) };
       const stage = x.element.stages[value - 1], text = stage ? stage.history : `${x.element.name} taken away`;
-      if (text) events.push({ flight: f, date: dateOf(dataset.flights, f), text: fill(text, words) });
+      const moment = seen(x.p, b, f);
+      if (text) events.push({ flight: f, date: dateOf(dataset.flights, f, from), text: fill(text, words), video: moment === undefined ? null : videoAt(list[f], moment) });
     }
   }
   return {
-    id: bay.id, title: `${structure.name}, bay ${bay.id}`,
-    now: `On ${dataset.flights.list[k].label}: ${now.join(', ')}.`,
+    ...about,
+    now: `On ${list[k].label}: ${now.join(', ')}.`,
     events: events.slice(0, limit)
   };
 }

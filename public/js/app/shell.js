@@ -35,7 +35,7 @@ function Header({ current, data, look }) {
         <${Structures} current=${current} list=${data ? data.structures : []} />
         ${link('flights', 'flights.html', 'Flights')}
       </nav>
-      ${data && data.illustrative && html`<div class="badge">Illustrative progress data</div>`}
+      ${data && data.illustrative && html`<div class="badge">${data.observed ? 'Partly illustrative progress data' : 'Illustrative progress data'}</div>`}
       <div class="looks" role="group" aria-label="Look">
         ${[['tesla', 'Tesla'], ['spacex', 'SpaceX']].map(([id, name]) => html`<button type="button" class="btn" aria-pressed=${String(look === id)} onClick=${() => setLook(id)}>${name}</button>`)}
       </div>

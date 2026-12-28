@@ -33,6 +33,7 @@ export function drawPlan(canvas, s, { flight, bay: selected, changes, look }) {
   for (const bay of s.bays) {
     const b = box(bay), inside = contents(s, bay, flight), of = (plan) => inside.filter((x) => x.part.element.plan === plan);
     const top = of('fill').pop(), steel = of('frame').pop();
+    if (!s.progress.known(flight)) { ctx.clearRect(b.x, b.y, b.w - 1, b.h - 1); continue; }
     ctx.fillStyle = top ? top.stage.color[look] : pal.grass;
     ctx.fillRect(b.x, b.y, b.w - 1, b.h - 1);
     // a frame shows until something is built over it
@@ -53,6 +54,9 @@ export function drawPlan(canvas, s, { flight, bay: selected, changes, look }) {
   // with a line in the opposite tone inside it, so it also stands out on a bay of its own colour
   if (chosen) { frame(pal.halo, 2, box(chosen), 2); frame(pal.select, 3, box(chosen), -0.5); }
 }
+
+/** Where a bay is drawn on the plan: { x, y, w, h }. */
+export const planBox = (canvas, s) => layout(canvas, s).box;
 
 /** The name of the bay at a point of the plan, or null. */
 export function pickPlan(canvas, s, x, y) {

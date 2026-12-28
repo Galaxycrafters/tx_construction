@@ -103,7 +103,10 @@ export function remap(old, now, log, flights, { moved = false } = {}) {
     const differs = now.parts.some((_, p) => new Set(sources[bay.index][p].filter((s) => s.part !== undefined && s.share > 0.02).map((s) => progress.at(s.part, s.bay.index, flights.last))).size > 1);
     if (differs) report.mixed.push(bay.id);
   }
-  return { log: makeLog(now, { basis: log.basis, flightIds: flights.list.map((f) => f.id), at }), report: { ...report, floors: [...report.floors] } };
+  // where it was seen comes from the old bay that makes up most of the new one
+  const seen = (p, bay, k) => [...sources[bay.index][p]].filter((s) => s.part !== undefined).sort((a, b) => b.share - a.share).map((s) => progress.seen(s.part, s.bay.index, k)).find((v) => v !== undefined);
+  const looked = new Set(log.basis === 'observed' ? log.flights.map((f) => f.flight) : []);
+  return { log: makeLog(now, { basis: log.basis, flightIds: flights.list.map((f) => f.id), at, looked, seen }), report: { ...report, floors: [...report.floors] } };
 }
 
 /** How far along each metric is on a flight, as [name, percent]. */

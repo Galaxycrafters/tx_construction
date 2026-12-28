@@ -7,8 +7,8 @@ export const readData = async (path) => JSON.parse(await readFile(DATA + path, '
 /** A progress log as text: one update per line, so a change to the log reads well in a diff. */
 export function formatLog({ flights, ...head }) {
   const top = Object.entries(head).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},\n`).join('');
-  const body = flights.map((f) => `    { "flight": ${JSON.stringify(f.flight)}, "updates": [\n${f.updates.map((u) => '      ' + JSON.stringify(u)).join(',\n')}\n    ] }`).join(',\n');
-  return `{\n${top}  "flights": [\n${body}\n  ]\n}\n`;
+  const body = flights.map((f) => `    { "flight": ${JSON.stringify(f.flight)}, "updates": [${f.updates.length ? `\n${f.updates.map((u) => '      ' + JSON.stringify(u)).join(',\n')}\n    ` : ''}] }`).join(',\n');
+  return `{\n${top}  "flights": [${body && `\n${body}\n  `}]\n}\n`;
 }
 
 /** The surroundings as text: one feature per line. */

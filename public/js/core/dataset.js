@@ -23,7 +23,9 @@ export async function loadDataset(read) {
     catalog, flights, structures, site: buildSite(geo, overrides),
     structure: (id) => byId.get(id) || null,
     /** True while any progress on the site is made up. */
-    illustrative: structures.some((s) => s.progress.basis === 'illustrative'),
+    illustrative: structures.some((s) => s.progress.madeUp),
+    /** True as soon as some of it is not. */
+    observed: structures.some((s) => !s.progress.madeUp),
     estimated: structures.filter((s) => s.placement === 'estimated')
   };
 }
