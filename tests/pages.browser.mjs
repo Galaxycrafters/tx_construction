@@ -1,16 +1,18 @@
 // Clicks through the pages in a real browser, the way a visitor would.
 //   npm run test:pages        (needs npx playwright install --with-deps chromium)
 import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
 import { serve } from '../tools/serve.mjs';
 
 let server, browser;
+// the visits do not depend on each other, so a few run at the same time
+describe('the pages', { concurrency: 4 }, () => {
 before(async () => { [server, browser] = await Promise.all([serve(), chromium.launch()]); });
 after(async () => { await browser.close(); server.close(); });
 
 /** Opens a page of the site, runs the steps, and fails on any error the page reports. */
-const visit = (name, path, steps, options = {}) => test(name, { concurrency: true }, async () => {
+const visit = (name, path, steps, options = {}) => it(name, async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', ...options }), page = await context.newPage(), errors = [];
   page.setDefaultTimeout(5000);
   page.on('pageerror', (e) => errors.push(e.message));
@@ -154,7 +156,7 @@ visit('the camera flies to a structure when motion is welcome', 'model.html', as
 
 // The rule the site model is built on: a new structure or stage is data, not code. This adds an L-shaped hall
 // with uneven bays, a wing with floors of its own, and solar panels on its roof, and opens every page.
-test('a fifth structure and a new stage need nothing but data', async () => {
+it('a fifth structure and a new stage need nothing but data', async () => {
   const json = async (path) => (await fetch(`${server.url}data/${path}`)).json();
   const [manifest, catalog] = await Promise.all([json('manifest.json'), json('catalog.json')]);
   manifest.structures.push('annex');
@@ -192,4 +194,5 @@ test('a fifth structure and a new stage need nothing but data', async () => {
     if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT, fullPage: true });
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
+});
 });
