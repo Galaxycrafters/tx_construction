@@ -13,11 +13,14 @@ export function describeBay(dataset, structure, bayId, k, limit = 7) {
 
   const now = structure.kind.elements.flatMap((element) => {
     const mine = parts.filter((x) => x.element === element), stages = mine.map((x) => at(x.p, b, k)), done = stages.filter(Boolean).length;
-    if (!done) return element.none ? [element.none] : [];
+    if (!done) return [];
     if (element.nowCount) return [fill(element.nowCount, { done, total: mine.length })];
     const words = element.per === 'bay' && element.stages[stages[0] - 1].now;
     return words ? [words] : [];
   });
+
+  // only when there is nothing at all: a log can start with the slab and never mention the ground
+  if (!now.length) now.push(structure.kind.elements.find((e) => e.none)?.none ?? 'Nothing built yet');
 
   const events = [];
   for (let f = k; f >= 0 && events.length < limit; f--) {
@@ -33,7 +36,7 @@ export function describeBay(dataset, structure, bayId, k, limit = 7) {
   }
   return {
     id: bay.id, title: `${structure.name}, bay ${bay.id}`,
-    now: now.length ? `On ${dataset.flights.list[k].label}: ${now.join(', ')}.` : `Nothing had been built here on ${dataset.flights.list[k].label}.`,
+    now: `On ${dataset.flights.list[k].label}: ${now.join(', ')}.`,
     events: events.slice(0, limit)
   };
 }

@@ -1,16 +1,18 @@
 // Clicks through the pages in a real browser, the way a visitor would.
 //   npm run test:pages        (needs npx playwright install --with-deps chromium)
 import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
 import { serve } from '../tools/serve.mjs';
 
 let server, browser;
+// the visits do not depend on each other, so a few run at the same time
+describe('the pages', { concurrency: 4 }, () => {
 before(async () => { [server, browser] = await Promise.all([serve(), chromium.launch()]); });
 after(async () => { await browser.close(); server.close(); });
 
 /** Opens a page of the site, runs the steps, and fails on any error the page reports. */
-const visit = (name, path, steps, options = {}) => test(name, { concurrency: true }, async () => {
+const visit = (name, path, steps, options = {}) => it(name, async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', ...options }), page = await context.newPage(), errors = [];
   page.setDefaultTimeout(5000);
   page.on('pageerror', (e) => errors.push(e.message));
@@ -129,3 +131,68 @@ visit('a bay can be picked on the plan, by mouse and by keyboard', 'building.htm
 });
 
 visit('a structure page without a name shows the first structure', 'building.html', (page) => heading(page, 'Optimus factory'));
+
+visit('the flights page lists flights and links to the model on that date', 'flights.html', async (page) => {
+  await heading(page, 'Flights');
+  const rows = page.locator('tbody tr'), more = page.getByRole('button', { name: 'Show older flights' });
+  assert.equal(await rows.count(), 10);
+  await more.click(); await more.click(); await more.click();
+  assert.equal(await rows.count(), 38);
+  assert.equal(await more.count(), 0);
+  await page.getByText('Showing 38 of 38 flights').waitFor();
+  await page.getByRole('link', { name: 'Site model on 19 Aug 2026' }).click();
+  await page.getByText('Flight 21 of 38').waitFor();
+});
+
+visit('the camera flies to a structure when motion is welcome', 'model.html', async (page) => {
+  const site = await picture(page);
+  await page.getByRole('button', { name: 'Lone Tree Field' }).first().click();
+  await page.waitForTimeout(250);
+  const underway = await picture(page);
+  await page.waitForTimeout(900);
+  const there = await picture(page);
+  assert.equal(new Set([site, underway, there]).size, 3);
+}, { reducedMotion: 'no-preference' });
+
+// The rule the site model is built on: a new structure or stage is data, not code. This adds an L-shaped hall
+// with uneven bays, a wing with floors of its own, and solar panels on its roof, and opens every page.
+it('a fifth structure and a new stage need nothing but data', async () => {
+  const json = async (path) => (await fetch(`${server.url}data/${path}`)).json();
+  const [manifest, catalog] = await Promise.all([json('manifest.json'), json('catalog.json')]);
+  manifest.structures.push('annex');
+  catalog.elements.splice(5, 0, { id: 'solar', name: 'Solar panels', per: 'bay', plan: 'fill', stages: [{ id: 'mounted', now: 'solar panels mounted', history: 'Solar panels mounted', legend: 'Solar panels', color: { tesla: '#1b2a6b', spacex: '#4059c9' } }] });
+  catalog.metrics.push({ id: 'solar', name: 'Solar panels mounted', short: 'Solar', element: 'solar', atLeast: 'mounted', unit: 'bays', milestone: 'First solar panels', color: '#1b2a6b' });
+  Object.values(catalog.kinds).filter((k) => k.elements.includes('roof')).forEach((k) => { k.elements.push('solar'); k.metrics.push('solar'); k.milestones.push('solar'); });
+  const main = ['A01', 'A02', 'A03', 'A04', 'B01', 'B02', 'B03', 'B04', 'C01', 'C02'], wing = ['N-A01', 'N-A02'], all = [...main, ...wing];
+  const files = {
+    'manifest.json': manifest, 'catalog.json': catalog,
+    'structures/annex.json': { id: 'annex', name: 'Annex', kind: 'building', modelRev: 1, placement: 'estimated', camera: { bearing: 150, elevation: 30, distance: 420 }, zones: [
+      { id: 'main', center: [400, 1300], angle: 20, columns: [30, 20, 20, 30], rows: { count: 3, size: 25 }, omit: ['C03', 'C04'], floors: [9], top: 18 },
+      { id: 'wing', prefix: 'N-', center: [505, 1338], angle: 20, columns: { count: 2, size: 25 }, rows: { count: 1, size: 30 }, floors: [], top: 9 }] },
+    'progress/annex.json': { structure: 'annex', modelRev: 1, basis: 'illustrative', flights: [
+      { flight: '2026-04-01', updates: [{ element: 'foundation', stage: 'poured', bays: all }] },
+      { flight: '2026-06-03', updates: [{ element: 'frame', stage: 'complete', bays: all }, { element: 'floors', part: '1', stage: 'placed', bays: main }, { element: 'roof', stage: 'membrane', bays: all }, { element: 'walls', part: 'row-', stage: 'sheathing', bays: ['A01', 'A02'] }] },
+      { flight: '2026-12-16', updates: [{ element: 'solar', stage: 'mounted', bays: ['A01', 'A02', 'B01', 'B02', 'C01', 'N-A01'] }] }] }
+  };
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' }), page = await context.newPage(), errors = [];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/data/**', (r) => { const path = new URL(r.request().url()).pathname.split('/data/')[1]; return files[path] ? r.fulfill({ json: files[path] }) : r.continue(); });
+  try {
+    for (const path of ['index.html', 'flights.html', 'model.html?view=annex']) {
+      await page.goto(server.url + path);
+      await page.waitForSelector('main:not(.message)');
+      assert.ok(await page.locator('main', { hasText: 'Annex' }).count(), path);
+    }
+    await page.locator('.legend', { hasText: 'Solar panels' }).waitFor();
+    await page.goto(server.url + 'building.html?id=annex&bay=N-A01');
+    await heading(page, 'Annex, bay N-A01');
+    assert.deepEqual(await page.locator('.facts dt').allTextContents(), ['7,750 m²', '12 bays', '1 floor and a roof']);
+    await page.locator('.progress', { hasText: 'Solar panels mounted' }).getByText('50%').waitFor();
+    await page.locator('.bay').getByText('Solar panels mounted', { exact: true }).waitFor();
+    await page.getByText('Bay N-A01. On 16 Dec 2026: foundation poured, steel frame complete, roof membrane finished, solar panels mounted.').waitFor();
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT, fullPage: true });
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+});

@@ -67,3 +67,9 @@ test('walls count per outer side, floors per deck', async () => {
   const { hall, stats } = await site([[]], { floors: [3, 6] });
   assert.deepEqual(hall.kind.metrics.map((m) => [m.id, stats.total(hall, m)]), [['foundations', 2], ['frame', 2], ['floors', 4], ['roof', 2], ['membrane', 2], ['walls', 6]]);
 });
+
+test('a bay is only "not started" when nothing is there', async () => {
+  const { data, hall } = await site([[up('foundation', 'poured', ['A01'])]]);
+  assert.equal(describeBay(data, hall, 'A01', 0).now, 'On 1 Jan 2026: foundation poured.');
+  assert.equal(describeBay(data, hall, 'A02', 0).now, 'On 1 Jan 2026: Not started.');
+});
